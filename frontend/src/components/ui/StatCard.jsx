@@ -1,27 +1,31 @@
 import { cn } from '@/lib/cn'
 
-export default function StatCard({ label, value, caption, highlight = false }) {
+const TONES = {
+  paper: { box: 'border border-line bg-paper', label: 'text-stone', caption: 'text-muted' },
+  ember: { box: 'bg-ember text-ink', label: 'text-ink', caption: 'text-ink' },
+  ink: { box: 'bg-ink text-bone', label: 'text-mist', caption: 'text-mist' },
+}
+
+export default function StatCard({
+  label,
+  value,
+  suffix,
+  caption,
+  tone = 'paper',
+  highlight = false,
+  children,
+  className,
+}) {
+  const look = TONES[highlight ? 'ember' : tone]
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-2.5 rounded-tile border p-5',
-        highlight ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white',
-      )}
-    >
-      <span className={cn('text-sm font-semibold', highlight ? 'text-amber-800' : 'text-slate-500')}>
-        {label}
-      </span>
-      <span
-        className={cn(
-          'text-[2.125rem] leading-none font-extrabold tracking-tight',
-          highlight && 'text-amber-900',
-        )}
-      >
+    <div className={cn('flex animate-rise flex-col gap-2.5 rounded-tile p-5', look.box, className)}>
+      <span className={cn('text-sm font-semibold', look.label)}>{label}</span>
+      <span className="font-display text-5xl leading-none font-extrabold">
         {value}
+        {suffix && <span className="text-[1.375rem] text-muted"> {suffix}</span>}
       </span>
-      {caption && (
-        <span className={cn('text-small', highlight ? 'text-amber-800' : 'text-slate-600')}>{caption}</span>
-      )}
+      {caption && <span className={cn('text-small', look.caption)}>{caption}</span>}
+      {children}
     </div>
   )
 }

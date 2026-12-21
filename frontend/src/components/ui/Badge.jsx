@@ -4,7 +4,10 @@ import { APPOINTMENT_STATUS, USER_STATUS, appointmentStatusKey } from '@/lib/sta
 export function Badge({ className, children }) {
   return (
     <span
-      className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold', className)}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-small leading-none font-bold whitespace-nowrap',
+        className,
+      )}
     >
       {children}
     </span>

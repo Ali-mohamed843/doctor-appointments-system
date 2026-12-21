@@ -1,26 +1,35 @@
 import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
-import { PlusIcon } from './icons'
+
+export function LogoMark({ inverse = false, size = 32 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
+      <rect width="32" height="32" rx="10" fill={inverse ? '#F4EFE6' : '#17120E'} />
+      <path
+        d="M21 11.5a7 7 0 1 0 0 9"
+        stroke={inverse ? '#17120E' : '#F4EFE6'}
+        strokeWidth="3"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <circle cx="22" cy="16" r="2.6" fill="#FF6A3D" />
+    </svg>
+  )
+}
 
 export default function Logo({ to = '/', inverse = false, badge, className }) {
   return (
     <Link
       to={to}
+      aria-label="CareSlot home"
       className={cn(
-        'flex items-center gap-2.5',
-        inverse ? 'text-white hover:text-white' : 'text-ink hover:text-ink',
+        'flex items-center gap-2.5 font-display text-2xl font-extrabold',
+        inverse ? 'text-bone hover:text-bone' : 'text-ink hover:text-ink',
         className,
       )}
     >
-      <span
-        className={cn(
-          'flex size-9 items-center justify-center rounded-[11px]',
-          inverse ? 'bg-white text-brand-700' : 'bg-brand-700 text-white',
-        )}
-      >
-        <PlusIcon size={18} strokeWidth={2.6} />
-      </span>
-      <span className="text-[1.2rem] font-extrabold tracking-tight">CareSlot</span>
+      <LogoMark inverse={inverse} />
+      careslot
       {badge}
     </Link>
   )

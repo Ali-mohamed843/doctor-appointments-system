@@ -1,17 +1,47 @@
 export const APPOINTMENT_STATUS = {
-  pending: { label: 'Pending', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-600' },
-  confirmed: { label: 'Confirmed', badge: 'bg-brand-100 text-brand-800', dot: 'bg-brand-700' },
-  completed: { label: 'Completed', badge: 'bg-blue-100 text-blue-800', dot: 'bg-blue-600' },
-  cancelled: { label: 'Cancelled', badge: 'bg-rose-100 text-rose-800', dot: 'bg-rose-600' },
-  rejected: { label: 'Rejected', badge: 'bg-rose-100 text-rose-800', dot: 'bg-rose-600' },
+  pending: {
+    label: 'Pending',
+    badge: 'bg-honey text-honey-ink',
+    dot: 'bg-honey-deep',
+    meaning: 'waiting for the doctor',
+    text: 'text-honey',
+  },
+  confirmed: {
+    label: 'Confirmed',
+    badge: 'bg-ember-soft text-ember-ink',
+    dot: 'bg-ember',
+    meaning: "you're booked",
+    text: 'text-ember',
+  },
+  completed: {
+    label: 'Completed',
+    badge: 'bg-ink text-bone',
+    dot: 'bg-ink',
+    meaning: 'visit happened',
+    text: 'text-bone',
+  },
+  cancelled: {
+    label: 'Cancelled',
+    badge: 'bg-dust text-muted line-through',
+    dot: 'bg-mist',
+    meaning: 'by you or the doctor',
+    text: 'text-faint',
+  },
+  rejected: {
+    label: 'Declined',
+    badge: 'bg-dust text-muted line-through',
+    dot: 'bg-mist',
+    meaning: 'the doctor could not take it',
+    text: 'text-faint',
+  },
 }
 
 export const STATUS_LEGEND = ['pending', 'confirmed', 'completed', 'cancelled']
 
 export const USER_STATUS = {
-  pending: { label: 'Pending', badge: 'bg-amber-100 text-amber-800' },
-  active: { label: 'Active', badge: 'bg-brand-100 text-brand-800' },
-  blocked: { label: 'Blocked', badge: 'bg-rose-100 text-rose-800' },
+  pending: { label: 'Needs approval', badge: 'bg-honey text-honey-ink' },
+  active: { label: 'Active', badge: 'bg-ink text-bone' },
+  blocked: { label: 'Blocked', badge: 'bg-dust text-muted line-through' },
 }
 
 export function appointmentStatusKey(appointment) {

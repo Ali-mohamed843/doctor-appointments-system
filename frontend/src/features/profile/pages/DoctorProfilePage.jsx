@@ -8,6 +8,7 @@ import { useToast } from '@/lib/toast'
 import {
   Alert,
   Avatar,
+  Badge,
   Button,
   LoadError,
   PageHeader,
@@ -22,6 +23,7 @@ import { useGetDoctorProfileQuery, useUpdateDoctorProfileMutation } from '../pro
 import { doctorProfileSchema } from '../schemas'
 import ChangePasswordCard from '../components/ChangePasswordCard'
 import ProfileShell from '../components/ProfileShell'
+import SectionTitle from '../components/SectionTitle'
 
 function DoctorForm({ profile, specialties }) {
   const notify = useToast()
@@ -58,9 +60,9 @@ function DoctorForm({ profile, specialties }) {
   }
 
   return (
-    <Panel as="form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5 p-6">
+    <Panel as="form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5 p-7">
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
-      <h2 className="text-lg font-bold">Contact</h2>
+      <SectionTitle title="Contact" description="How the clinic and admins reach you." />
       <div className="grid gap-3.5 sm:grid-cols-2">
         <TextField label="First name" error={errors.firstName?.message} {...register('firstName')} />
         <TextField label="Last name" error={errors.lastName?.message} {...register('lastName')} />
@@ -68,7 +70,9 @@ function DoctorForm({ profile, specialties }) {
         <TextField label="Phone" type="tel" optional error={errors.phone?.message} {...register('phone')} />
       </div>
 
-      <h2 className="mt-2 text-lg font-bold">Practice</h2>
+      <div className="mt-3">
+        <SectionTitle title="Practice" description="Patients compare these when they choose a doctor." />
+      </div>
       <div className="grid gap-3.5 sm:grid-cols-2">
         <SelectField label="Specialty" error={errors.specialtyId?.message} {...register('specialtyId')}>
           {specialties.map((specialty) => (
@@ -113,7 +117,14 @@ function DoctorForm({ profile, specialties }) {
         error={errors.bio?.message}
         {...register('bio')}
       />
-      <Button type="submit" size="lg" loading={isLoading} disabled={!isDirty} className="self-start">
+      <Button
+        type="submit"
+        variant="accent"
+        size="lg"
+        loading={isLoading}
+        disabled={!isDirty}
+        className="self-start"
+      >
         Save changes
       </Button>
     </Panel>
@@ -126,7 +137,11 @@ export default function DoctorProfilePage() {
 
   return (
     <>
-      <PageHeader title="Profile" description="This is what patients see when they choose a doctor." />
+      <PageHeader
+        eyebrow="Your public page"
+        title="Profile"
+        description="This is what patients see when they choose a doctor."
+      />
       {isLoading || specialtiesQuery.isLoading ? (
         <PageLoader />
       ) : error ? (
@@ -136,17 +151,31 @@ export default function DoctorProfilePage() {
           main={<DoctorForm profile={profile} specialties={specialtiesQuery.data ?? []} />}
           side={
             <>
-              <Panel className="flex flex-col gap-4 p-5.5">
+              <Panel tone="ink" className="flex flex-col gap-5 dots p-6">
                 <div className="flex items-center gap-4">
-                  <Avatar person={profile} size="lg" />
+                  <Avatar person={profile} size="lg" tone="bg-ember-soft text-ember-ink" />
                   <div className="min-w-0">
                     <p className="truncate text-lg font-bold">{doctorName(profile)}</p>
-                    <p className="text-sm text-slate-500">{profile.specialty?.name}</p>
+                    <p className="text-sm text-mist">{profile.specialty?.name}</p>
                   </div>
                 </div>
+                <dl className="grid grid-cols-3 gap-3 border-t border-bone/15 pt-4">
+                  <div>
+                    <dt className="text-small text-mist">Experience</dt>
+                    <dd className="font-display text-2xl font-bold">{profile.experienceYears} yrs</dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-small text-mist">Visit fee</dt>
+                    <dd className="font-display text-2xl font-bold">{profile.fee} EGP</dd>
+                  </div>
+                </dl>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-500">Account status</span>
-                  <UserStatusBadge status={profile.status} />
+                  <span className="text-mist">Account status</span>
+                  {profile.status === 'active' ? (
+                    <Badge className="bg-bone text-ink">Active</Badge>
+                  ) : (
+                    <UserStatusBadge status={profile.status} />
+                  )}
                 </div>
                 {profile.status === 'pending' && (
                   <Alert tone="warning">

@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Button, SearchIcon } from '@/components/ui'
+import { SearchIcon } from '@/components/ui'
+
+const FIELD = 'flex flex-col gap-0.5 px-4 py-2.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase'
+const CONTROL =
+  'bg-transparent p-0 text-base font-medium tracking-normal text-ink normal-case outline-none placeholder:text-faint'
 
 export default function HeroSearch({ specialties }) {
   const navigate = useNavigate()
@@ -19,15 +23,11 @@ export default function HeroSearch({ specialties }) {
     <form
       onSubmit={submit}
       role="search"
-      className="flex flex-wrap gap-2 rounded-[1.25rem] border border-slate-200 bg-white p-2.5 shadow-search"
+      className="flex animate-rise flex-wrap gap-1.5 rounded-tile border border-line bg-paper p-2 shadow-search stagger-3"
     >
-      <label className="flex flex-[1_1_9rem] flex-col gap-0.5 rounded-field bg-slate-50 px-3.5 py-2">
-        <span className="text-xs font-semibold text-slate-500">Specialty</span>
-        <select
-          value={specialty}
-          onChange={(event) => setSpecialty(event.target.value)}
-          className="bg-transparent text-[0.9375rem] font-semibold outline-none"
-        >
+      <label className={`${FIELD} flex-[1_1_9.5rem]`}>
+        Specialty
+        <select value={specialty} onChange={(event) => setSpecialty(event.target.value)} className={CONTROL}>
           <option value="">Any specialty</option>
           {specialties.map((item) => (
             <option key={item.id} value={item.id}>
@@ -36,19 +36,22 @@ export default function HeroSearch({ specialties }) {
           ))}
         </select>
       </label>
-      <label className="flex flex-[1_1_9rem] flex-col gap-0.5 rounded-field bg-slate-50 px-3.5 py-2">
-        <span className="text-xs font-semibold text-slate-500">Doctor name</span>
+      <label className={`${FIELD} flex-[1_1_10.5rem] sm:border-l sm:border-line`}>
+        Doctor name
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="e.g. Dr. Nour"
-          className="bg-transparent text-[0.9375rem] font-semibold outline-none placeholder:text-slate-400"
+          placeholder="e.g. Hassan"
+          className={CONTROL}
         />
       </label>
-      <Button type="submit" size="lg" className="min-h-14 flex-none">
+      <button
+        type="submit"
+        className="flex min-h-14 flex-none nudge items-center gap-2 rounded-[18px] bg-ember px-6.5 text-base font-bold text-ink"
+      >
         <SearchIcon size={18} strokeWidth={2.4} />
         Search
-      </Button>
+      </button>
     </form>
   )
 }

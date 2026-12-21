@@ -17,22 +17,22 @@ export default function Modal({ open, onClose, title, description, children }) {
       onClose={onClose}
       onClick={(event) => event.target === dialogRef.current && onClose()}
       aria-labelledby="modal-title"
-      className="m-auto w-[min(92vw,30rem)] rounded-panel bg-white p-0 text-ink backdrop:bg-ink/40"
+      className="m-auto w-[min(92vw,32rem)] rounded-panel border border-line bg-paper p-0 text-ink shadow-float backdrop:bg-ink/50 backdrop:backdrop-blur-sm"
     >
       {open && (
-        <div className="flex flex-col gap-5 p-6">
+        <div className="flex flex-col gap-5 p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="modal-title" className="text-xl font-extrabold tracking-tight">
+              <h2 id="modal-title" className="font-display text-[1.75rem] leading-tight font-bold">
                 {title}
               </h2>
-              {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+              {description && <p className="mt-1.5 text-[0.9375rem] text-stone">{description}</p>}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="flex size-9 items-center justify-center rounded-control text-slate-500 hover:bg-slate-100"
+              className="flex size-10 items-center justify-center rounded-xl border border-line text-ink hover:border-ink"
             >
               <CloseIcon size={18} />
             </button>

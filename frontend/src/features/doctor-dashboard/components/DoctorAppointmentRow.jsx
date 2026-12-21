@@ -1,5 +1,4 @@
-import { DateTile } from '@/features/appointments/components'
-import { today } from '@/lib/dates'
+import { formatDayNumber, formatMonthShort, today } from '@/lib/dates'
 import { fullName } from '@/lib/people'
 import { AppointmentBadge, Avatar, Button } from '@/components/ui'
 
@@ -8,45 +7,67 @@ export default function DoctorAppointmentRow({ appointment, busy, onStatus, onNo
   const isDue = appointment.date <= today()
 
   return (
-    <article className="flex flex-wrap items-center gap-5 rounded-tile border border-slate-200 bg-white p-5">
-      <DateTile date={appointment.date} />
-      <Avatar person={patient} />
-      <div className="min-w-0 flex-[1_1_13.75rem]">
-        <h3 className="text-base font-bold">{fullName(patient)}</h3>
-        <p className="text-sm text-slate-500">
-          {appointment.startTime} – {appointment.endTime}
-          {appointment.reason && ` · ${appointment.reason}`}
+    <article className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-sm border-b border-line px-3 py-5.5 transition duration-250 hover:translate-x-1.5 hover:bg-paper">
+      <div className="w-23 shrink-0">
+        <p className="font-display text-[1.625rem] leading-none font-bold">
+          {formatDayNumber(appointment.date)}{' '}
+          <span className="text-lg capitalize">{formatMonthShort(appointment.date).toLowerCase()}</span>
         </p>
-        {appointment.doctorNote && (
-          <p className="mt-2 rounded-[10px] bg-canvas px-3 py-2 text-small text-slate-700">
-            Your note: {appointment.doctorNote}
-          </p>
-        )}
+        <p className="mt-1 text-sm text-muted">
+          {appointment.startTime} – {appointment.endTime}
+        </p>
       </div>
-      <AppointmentBadge appointment={appointment} className="px-3 py-1.5 text-small" />
+      <div className="flex min-w-0 flex-[1_1_13.75rem] items-center gap-3">
+        <Avatar person={patient} size="sm" />
+        <div className="min-w-0">
+          <h3 className="truncate text-[1.0625rem] font-bold">{fullName(patient)}</h3>
+          <p className="truncate text-sm text-stone">{appointment.reason || 'Visit'}</p>
+          {appointment.doctorNote && (
+            <p className="mt-2 rounded-[10px] bg-sand px-3 py-2 text-small text-stone">
+              Your note: {appointment.doctorNote}
+            </p>
+          )}
+        </div>
+      </div>
+      <AppointmentBadge appointment={appointment} />
       <div className="flex flex-wrap gap-2">
         {status === 'pending' && (
           <>
-            <Button variant="danger" disabled={busy} onClick={() => onStatus(appointment, 'cancelled')}>
-              Reject
+            <Button size="sm" disabled={busy} onClick={() => onStatus(appointment, 'confirmed')}>
+              Confirm
             </Button>
-            <Button disabled={busy} onClick={() => onStatus(appointment, 'confirmed')}>
-              Approve
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => onStatus(appointment, 'cancelled')}
+            >
+              Decline
             </Button>
           </>
         )}
         {status === 'confirmed' && isDue && (
-          <Button disabled={busy} onClick={() => onStatus(appointment, 'completed')}>
+          <Button
+            size="sm"
+            variant="accent"
+            disabled={busy}
+            onClick={() => onStatus(appointment, 'completed')}
+          >
             Mark completed
           </Button>
         )}
         {status === 'confirmed' && !isDue && (
-          <Button variant="danger" disabled={busy} onClick={() => onStatus(appointment, 'cancelled')}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => onStatus(appointment, 'cancelled')}
+          >
             Cancel
           </Button>
         )}
         {status !== 'cancelled' && (
-          <Button variant="secondary" onClick={() => onNote(appointment)}>
+          <Button size="sm" variant="link" onClick={() => onNote(appointment)}>
             {appointment.doctorNote ? 'Edit note' : 'Add note'}
           </Button>
         )}

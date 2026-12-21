@@ -32,8 +32,11 @@ export default function ChangePasswordCard() {
   }
 
   return (
-    <Panel className="flex flex-col gap-4 p-5.5">
-      <h2 className="text-[1.0625rem] font-bold">Password</h2>
+    <Panel className="flex flex-col gap-4 p-6">
+      <div>
+        <h2 className="text-lg font-bold">Password</h2>
+        <p className="mt-1 text-sm text-muted">Signing in elsewhere ends after you change it.</p>
+      </div>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5">
         {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
         <TextField
@@ -57,7 +60,7 @@ export default function ChangePasswordCard() {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <Button type="submit" variant="secondary" loading={isLoading} className="self-start">
+        <Button type="submit" variant="secondary" size="lg" loading={isLoading} className="self-start">
           Update password
         </Button>
       </form>

@@ -54,7 +54,7 @@ function SettingsForm({ settings }) {
       as="form"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="flex max-w-2xl flex-col gap-5 p-6"
+      className="flex max-w-2xl animate-rise flex-col gap-5 p-7"
     >
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
       <TextField
@@ -84,7 +84,14 @@ function SettingsForm({ settings }) {
           </option>
         ))}
       </SelectField>
-      <Button type="submit" size="lg" loading={isLoading} disabled={!isDirty} className="self-start">
+      <Button
+        type="submit"
+        variant="accent"
+        size="xl"
+        loading={isLoading}
+        disabled={!isDirty}
+        className="self-start"
+      >
         Save settings
       </Button>
     </Panel>

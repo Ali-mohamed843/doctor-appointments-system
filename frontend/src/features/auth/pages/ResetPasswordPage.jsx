@@ -39,17 +39,17 @@ export default function ResetPasswordPage() {
         title="Password saved"
         actions={
           <Button to="/login" size="lg">
-            Log in
+            Sign in
           </Button>
         }
       >
-        <p>You can now log in with your new password.</p>
+        <p>You can now sign in with your new password.</p>
       </ResultPanel>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5.5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
       <AuthHeading title="Choose a new password" />
       {!token && <Alert tone="error">This page needs the link from your email.</Alert>}
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />
-      <Button type="submit" size="lg" block loading={isLoading} disabled={!token}>
+      <Button type="submit" size="xl" block loading={isLoading} disabled={!token}>
         Save password
       </Button>
     </form>

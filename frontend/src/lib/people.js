@@ -1,11 +1,10 @@
 const TONES = [
-  'bg-peach text-orange-800',
-  'bg-amber-100 text-amber-800',
-  'bg-blue-100 text-blue-800',
-  'bg-orange-100 text-orange-800',
-  'bg-indigo-100 text-indigo-800',
-  'bg-brand-100 text-brand-800',
-  'bg-rose-100 text-rose-800',
+  'bg-ember-soft text-ember-ink',
+  'bg-honey text-honey-ink',
+  'bg-clay text-ink',
+  'bg-ember text-ink',
+  'bg-ink text-bone',
+  'bg-dust text-stone',
 ]
 
 export function fullName(person) {

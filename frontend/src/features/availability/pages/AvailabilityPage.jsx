@@ -1,12 +1,28 @@
 import { useState } from 'react'
 import { errorMessage } from '@/lib/api'
-import { cn } from '@/lib/cn'
-import { SLOT_LENGTHS, WEEK_ORDER, findRangeProblem, weekSummary } from '@/lib/schedule'
+import { SLOT_LENGTHS, WEEK_ORDER, findRangeProblem, toMinutes, weekSummary } from '@/lib/schedule'
 import { useToast } from '@/lib/toast'
-import { Button, CheckIcon, LoadError, PageHeader, PageLoader, Panel } from '@/components/ui'
+import { Button, CheckIcon, LoadError, PageHeader, PageLoader, Panel, Segmented } from '@/components/ui'
 import { useGetAvailabilityQuery, useSaveAvailabilityMutation } from '../availabilityApi'
 import DayRow from '../components/DayRow'
 import TimeOffCard from '../components/TimeOffCard'
+
+function timelineScale(weekly) {
+  const ranges = weekly.filter((day) => day.enabled).flatMap((day) => day.ranges)
+  const earliest = Math.min(8 * 60, ...ranges.map((range) => toMinutes(range.start)))
+  const latest = Math.max(20 * 60, ...ranges.map((range) => toMinutes(range.end)))
+  const from = Math.floor(earliest / 240) * 240
+  const to = Math.min(24 * 60, Math.ceil(latest / 240) * 240)
+  return { from, to }
+}
+
+function hourLabels({ from, to }) {
+  const step = (to - from) / 3
+  return [0, 1, 2, 3].map((index) => {
+    const minutes = from + step * index
+    return `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:00`
+  })
+}
 
 function AvailabilityEditor({ saved }) {
   const notify = useToast()
@@ -18,6 +34,8 @@ function AvailabilityEditor({ saved }) {
     (day) => day.enabled && (!day.ranges.length || findRangeProblem(day.ranges)),
   )
   const summary = weekSummary(draft.weekly, draft.slotMinutes)
+  const scale = timelineScale(draft.weekly)
+  const hours = Math.round(summary.minutes / 6) / 10
 
   const updateDay = (next) =>
     setDraft((current) => ({
@@ -37,12 +55,13 @@ function AvailabilityEditor({ saved }) {
   return (
     <>
       <PageHeader
-        title="Weekly availability"
-        description="Patients can only book inside these hours. Booked slots are never offered twice."
+        eyebrow="Patients only see times inside these hours"
+        title="Availability"
         actions={
           <Button
+            variant="accent"
             size="lg"
-            className="text-[0.9375rem]"
+            className="rounded-control"
             onClick={submit}
             loading={isLoading}
             disabled={!dirty || invalid}
@@ -60,49 +79,48 @@ function AvailabilityEditor({ saved }) {
       />
 
       <div className="flex flex-wrap items-start gap-6">
-        <Panel className="min-w-0 flex-[999_1_30rem] px-6 py-2">
-          {WEEK_ORDER.map((index) => {
-            const day = draft.weekly.find((entry) => entry.day === index)
-            return <DayRow key={index} day={day} slotMinutes={draft.slotMinutes} onChange={updateDay} />
-          })}
+        <Panel aria-labelledby="week-title" className="flex min-w-0 flex-[999_1_32.5rem] flex-col gap-4 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="week-title" className="text-xl font-bold">
+              Weekly hours
+            </h2>
+            <Segmented
+              variant="compact"
+              label="Visit length"
+              value={draft.slotMinutes}
+              onChange={(minutes) => setDraft((current) => ({ ...current, slotMinutes: minutes }))}
+              options={SLOT_LENGTHS.map((minutes) => ({ value: minutes, label: `${minutes} min` }))}
+            />
+          </div>
+          <div className="flex pl-[10.5rem] text-xs text-muted sm:pr-20" aria-hidden="true">
+            <div className="flex flex-1 justify-between">
+              {hourLabels(scale).map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col">
+            {WEEK_ORDER.map((index) => {
+              const day = draft.weekly.find((entry) => entry.day === index)
+              return (
+                <DayRow
+                  key={index}
+                  day={day}
+                  slotMinutes={draft.slotMinutes}
+                  scale={scale}
+                  onChange={updateDay}
+                />
+              )
+            })}
+          </div>
+          <p className="text-sm text-stone">
+            <strong className="text-ink">{hours} open hours</strong> a week across {summary.days}{' '}
+            {summary.days === 1 ? 'day' : 'days'} → <strong className="text-ink">{summary.slots}</strong>{' '}
+            bookable {draft.slotMinutes}-minute slots.
+          </p>
         </Panel>
 
-        <div className="flex min-w-0 flex-[1_1_18.75rem] flex-col gap-5">
-          <Panel className="flex flex-col gap-3.5 p-5.5">
-            <h2 className="text-[1.0625rem] font-bold">Visit length</h2>
-            <div className="grid grid-cols-4 gap-2" role="group" aria-label="Visit length">
-              {SLOT_LENGTHS.map((minutes) => {
-                const selected = minutes === draft.slotMinutes
-                return (
-                  <button
-                    key={minutes}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setDraft((current) => ({ ...current, slotMinutes: minutes }))}
-                    className={cn(
-                      'min-h-11 rounded-control border text-sm font-bold transition-colors',
-                      selected
-                        ? 'border-brand-700 bg-brand-700 text-white'
-                        : 'border-slate-200 bg-white text-slate-700',
-                    )}
-                  >
-                    {minutes}m
-                  </button>
-                )
-              })}
-            </div>
-          </Panel>
-
-          <section className="flex flex-col gap-2.5 rounded-panel bg-brand-700 p-5.5 text-white">
-            <span className="text-sm font-semibold text-brand-100">Bookable each week</span>
-            <span className="text-[2.75rem] leading-none font-extrabold tracking-tight">
-              {summary.slots} slots
-            </span>
-            <span className="text-sm text-brand-100">
-              {Math.round(summary.minutes / 6) / 10} hours across {summary.days} days
-            </span>
-          </section>
-
+        <div className="flex min-w-0 flex-[1_1_18.75rem] flex-col">
           <TimeOffCard
             periods={draft.timeOff}
             onChange={(timeOff) => setDraft((current) => ({ ...current, timeOff }))}

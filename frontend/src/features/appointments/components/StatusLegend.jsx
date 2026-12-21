@@ -3,9 +3,9 @@ import { cn } from '@/lib/cn'
 
 export default function StatusLegend({ className }) {
   return (
-    <ul className={cn('flex flex-wrap gap-3.5 text-small font-semibold text-slate-600', className)}>
+    <ul className={cn('flex flex-wrap gap-4 text-small font-semibold text-stone', className)}>
       {STATUS_LEGEND.map((key) => (
-        <li key={key} className="flex items-center gap-1.5">
+        <li key={key} className="flex items-center gap-2">
           <span className={cn('size-2.5 rounded-full', APPOINTMENT_STATUS[key].dot)} />
           {APPOINTMENT_STATUS[key].label}
         </li>

@@ -1,54 +1,96 @@
 import { useSelector } from 'react-redux'
-import { Link, Outlet, ScrollRestoration } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { selectCurrentUser } from '@/features/auth/authSlice'
 import { ROLE_HOME } from '@/features/auth/session'
+import { cn } from '@/lib/cn'
 import { Button, Logo } from '@/components/ui'
+import AccountMenu from './AccountMenu'
 
-const NAV = [
-  { to: '/doctors', label: 'Find doctors' },
+const GUEST_NAV = [
+  { to: '/doctors', label: 'Find a doctor' },
   { to: '/#specialties', label: 'Specialties' },
   { to: '/#how', label: 'How it works' },
-  { to: '/register?role=doctor', label: 'For doctors' },
+  { to: '/#for-doctors', label: 'For doctors' },
 ]
+
+const PATIENT_NAV = [
+  { to: '/doctors', label: 'Find a doctor' },
+  { to: '/appointments', label: 'My visits' },
+  { to: '/#how', label: 'How it works' },
+]
+
+const FOOTER_LINKS = [
+  { to: '/doctors', label: 'Find a doctor' },
+  { to: '/appointments', label: 'My visits' },
+  { to: '/login', label: 'Sign in' },
+]
+
+function NavItem({ to, label }) {
+  if (to.includes('#')) {
+    return <Link to={to}>{label}</Link>
+  }
+  return (
+    <NavLink to={to} className={({ isActive }) => cn(isActive && 'border-b-2 border-ember font-bold')}>
+      {label}
+    </NavLink>
+  )
+}
 
 export default function PublicLayout() {
   const user = useSelector(selectCurrentUser)
+  const isPatient = user?.role === 'patient'
+  const nav = isPatient ? PATIENT_NAV : GUEST_NAV
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex max-w-[75rem] flex-wrap items-center justify-between gap-4 px-6 py-4">
+      <header className="sticky top-0 z-30 border-b border-line bg-bone/85 backdrop-blur-[14px]">
+        <nav
+          aria-label="Main"
+          className="mx-auto flex max-w-[77.5rem] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-4"
+        >
           <Logo />
-          <nav aria-label="Main" className="hidden flex-wrap gap-7 text-[0.9375rem] font-medium md:flex">
-            {NAV.map((item) => (
-              <Link key={item.label} to={item.to} className="text-slate-700 hover:text-brand-700">
-                {item.label}
-              </Link>
+          <div className="order-3 flex w-full flex-wrap gap-x-7 gap-y-1 text-[0.9375rem] font-medium sm:order-none sm:w-auto sm:flex-1">
+            {nav.map((item) => (
+              <NavItem key={item.label} {...item} />
             ))}
-          </nav>
-          <div className="flex gap-2.5">
-            {user ? (
-              <Button to={ROLE_HOME[user.role]}>Go to dashboard</Button>
-            ) : (
+          </div>
+          <div className="ml-auto flex items-center gap-2.5 sm:ml-0">
+            {isPatient && <AccountMenu user={user} />}
+            {user && !isPatient && (
+              <Button to={ROLE_HOME[user.role]} size="lg">
+                Open workspace
+              </Button>
+            )}
+            {!user && (
               <>
-                <Button to="/login" variant="secondary">
-                  Log in
+                <Link to="/login" className="px-4 py-3 text-[0.9375rem] font-semibold">
+                  Sign in
+                </Link>
+                <Button to="/doctors" size="lg" className="nudge">
+                  Book a visit
                 </Button>
-                <Button to="/register">Get started</Button>
               </>
             )}
           </div>
-        </div>
+        </nav>
       </header>
       <main className="flex-1">
         <Outlet />
         <ScrollRestoration />
       </main>
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[75rem] flex-wrap justify-between gap-4 px-6 py-8 text-sm text-slate-500">
-          <span className="font-bold text-ink">CareSlot</span>
-          <span>Book trusted doctors in a few taps</span>
-          <span>© {new Date().getFullYear()} CareSlot</span>
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[77.5rem] flex-wrap items-end justify-between gap-8 px-6 pt-14 pb-10">
+          <p className="font-display text-[clamp(3.5rem,10vw,8.75rem)] leading-[0.8] font-extrabold tracking-[-0.06em]">
+            careslot<span className="text-ember">.</span>
+          </p>
+          <div className="flex flex-wrap gap-x-7 gap-y-3 text-[0.9375rem] text-stone">
+            {FOOTER_LINKS.map((item) => (
+              <Link key={item.label} to={item.to}>
+                {item.label}
+              </Link>
+            ))}
+            <span>© {new Date().getFullYear()} CareSlot</span>
+          </div>
         </div>
       </footer>
     </div>

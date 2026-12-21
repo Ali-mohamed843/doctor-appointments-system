@@ -3,17 +3,7 @@ import { errorMessage } from '@/lib/api'
 import { useDebouncedValue } from '@/lib/hooks'
 import { displayName } from '@/lib/people'
 import { useToast } from '@/lib/toast'
-import {
-  Button,
-  EmptyState,
-  LoadError,
-  Modal,
-  PageLoader,
-  Panel,
-  PlusIcon,
-  SearchIcon,
-  Segmented,
-} from '@/components/ui'
+import { Button, EmptyState, LoadError, Modal, PageLoader, SearchIcon, Segmented } from '@/components/ui'
 import { useDeleteUserMutation, useGetUsersQuery, useSetUserStatusMutation } from '../adminApi'
 import DoctorFormModal from './DoctorFormModal'
 import UsersTable from './UsersTable'
@@ -22,13 +12,20 @@ const FILTERS = {
   all: { label: 'All', params: {} },
   doctor: { label: 'Doctors', params: { role: 'doctor' } },
   patient: { label: 'Patients', params: { role: 'patient' } },
-  pending: { label: 'Pending', params: { role: 'doctor', status: 'pending' } },
+  pending: { label: 'Waiting', params: { role: 'doctor', status: 'pending' } },
   blocked: { label: 'Blocked', params: { status: 'blocked' } },
 }
 
 const STATUS_MESSAGES = { active: 'Account is active.', blocked: 'Account blocked.' }
 
-export default function UsersPanel({ full = false }) {
+function statusMessage(user, status) {
+  if (user.status === 'pending') {
+    return `${displayName(user)} ${status === 'active' ? 'approved' : 'rejected'}.`
+  }
+  return STATUS_MESSAGES[status]
+}
+
+export default function UsersPanel({ full = false, counts = {} }) {
   const notify = useToast()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -47,8 +44,10 @@ export default function UsersPanel({ full = false }) {
 
   const changeStatus = async (user, status) => {
     const result = await setStatus({ id: user.id, status })
-    const message = user.status === 'pending' ? `${displayName(user)} approved.` : STATUS_MESSAGES[status]
-    notify(result.error ? errorMessage(result.error) : message, result.error ? 'error' : 'success')
+    notify(
+      result.error ? errorMessage(result.error) : statusMessage(user, status),
+      result.error ? 'error' : 'success',
+    )
   }
 
   const confirmDelete = async () => {
@@ -58,46 +57,45 @@ export default function UsersPanel({ full = false }) {
   }
 
   return (
-    <Panel id="users" className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-5">
-        <h2 className="text-[1.1875rem] font-bold">All users</h2>
-        <div className="flex flex-wrap items-center gap-2">
-          {full && (
-            <label className="flex min-h-10 items-center gap-2 rounded-[10px] border border-slate-200 px-3 focus-within:border-brand-700">
-              <SearchIcon size={16} className="text-slate-500" />
-              <span className="sr-only">Search users</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search name or email"
-                className="w-44 bg-transparent text-sm outline-none"
-              />
-            </label>
-          )}
-          <Segmented
-            variant="chips"
-            label="Filter users"
-            value={filter}
-            onChange={setFilter}
-            options={Object.entries(FILTERS)
-              .filter(([value]) => full || value !== 'blocked')
-              .map(([value, option]) => ({ value, label: option.label }))}
-          />
-          {full && (
-            <Button size="sm" onClick={() => setDoctorModal({ mode: 'create' })} className="min-h-10">
-              <PlusIcon size={16} strokeWidth={2.6} />
-              Add doctor
-            </Button>
-          )}
-        </div>
+    <section id="users" aria-label="Users" className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented
+          variant="compact"
+          label="Filter users"
+          value={filter}
+          onChange={setFilter}
+          options={Object.entries(FILTERS)
+            .filter(([value]) => full || value !== 'blocked')
+            .map(([value, option]) => ({ value, label: option.label, count: counts[value] }))}
+        />
+        {full && (
+          <label className="flex min-h-12 flex-[1_1_15rem] items-center gap-2 rounded-control border border-line bg-paper px-3.5 focus-within:border-ink">
+            <SearchIcon size={16} className="text-muted" />
+            <span className="sr-only">Search users</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search name or email"
+              className="min-w-0 flex-1 bg-transparent text-[0.9375rem] font-medium outline-none placeholder:text-faint"
+            />
+          </label>
+        )}
+        {full && (
+          <Button
+            variant="accent"
+            size="lg"
+            onClick={() => setDoctorModal({ mode: 'create' })}
+            className="ml-auto rounded-control"
+          >
+            + Add doctor
+          </Button>
+        )}
       </div>
       {isLoading ? (
         <PageLoader />
       ) : error ? (
-        <div className="p-6">
-          <LoadError error={error} onRetry={refetch} />
-        </div>
+        <LoadError error={error} onRetry={refetch} />
       ) : users.length ? (
         <UsersTable
           users={users}
@@ -107,7 +105,12 @@ export default function UsersPanel({ full = false }) {
           onDelete={full ? setToDelete : undefined}
         />
       ) : (
-        <EmptyState title="No users here" className="m-6" />
+        <EmptyState title="No users here" description="Try another filter or search." />
+      )}
+      {users.length > 0 && (
+        <p className="text-sm text-muted">
+          Showing {users.length} {users.length === 1 ? 'account' : 'accounts'}
+        </p>
       )}
 
       <DoctorFormModal state={doctorModal} onClose={() => setDoctorModal(null)} />
@@ -120,7 +123,7 @@ export default function UsersPanel({ full = false }) {
         }
       >
         <div className="flex justify-end gap-2.5">
-          <Button variant="secondary" onClick={() => setToDelete(null)}>
+          <Button variant="outline" onClick={() => setToDelete(null)}>
             Keep user
           </Button>
           <Button variant="danger" loading={deleting} onClick={confirmDelete}>
@@ -128,6 +131,6 @@ export default function UsersPanel({ full = false }) {
           </Button>
         </div>
       </Modal>
-    </Panel>
+    </section>
   )
 }

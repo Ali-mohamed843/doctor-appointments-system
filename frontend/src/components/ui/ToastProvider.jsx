@@ -25,14 +25,16 @@ export default function ToastProvider({ children }) {
           <div
             key={toast.id}
             className={cn(
-              'pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold shadow-float',
-              toast.tone === 'error' ? 'bg-rose-700 text-white' : 'bg-ink text-white',
+              'pointer-events-auto flex max-w-md animate-rise items-center gap-3 rounded-[20px] px-4.5 py-3.5 text-[0.9375rem] font-semibold shadow-float',
+              toast.tone === 'error' ? 'bg-rose-800 text-bone' : 'bg-ember text-ink',
             )}
           >
             {toast.tone === 'error' ? (
               <AlertIcon size={18} />
             ) : (
-              <CheckIcon size={18} strokeWidth={2.6} className="text-brand-300" />
+              <span className="flex size-7 items-center justify-center rounded-full bg-ink text-ember">
+                <CheckIcon size={15} strokeWidth={3} />
+              </span>
             )}
             {toast.message}
           </div>

@@ -1,99 +1,87 @@
-import { CalendarIcon, CheckIcon } from '@/components/ui'
+import {
+  addDays,
+  formatDayNumber,
+  formatMonthShort,
+  formatWeekdayShort,
+  parseISODate,
+  today,
+} from '@/lib/dates'
+import { doctorName, initials } from '@/lib/people'
+import { CheckIcon } from '@/components/ui'
+import { formatFee } from '@/features/doctors/format'
 
-const DAYS = [
-  ['Mon', 14],
-  ['Tue', 15],
-  ['Wed', 16],
-  ['Thu', 17],
-  ['Fri', 18],
-]
+const SAMPLE = {
+  firstName: 'Nour',
+  lastName: 'Hassan',
+  specialty: { name: 'Cardiology' },
+  clinicName: 'Cairo Heart Clinic',
+  rating: 4.9,
+  fee: 450,
+  experienceYears: 12,
+}
 
 const SLOTS = [
-  { time: '09:00', state: 'taken' },
-  { time: '09:30', state: 'open' },
-  { time: '10:30', state: 'selected' },
-  { time: '11:00', state: 'open' },
-  { time: '12:30', state: 'open' },
+  ['10:00', 'open'],
+  ['10:30', 'taken'],
+  ['11:00', 'picked'],
+  ['14:30', 'open'],
+  ['15:00', 'open'],
+  ['16:30', 'open'],
 ]
 
 const SLOT_STYLES = {
-  taken: 'border border-slate-200 text-slate-400 line-through',
-  open: 'border border-slate-200',
-  selected: 'border-2 border-brand-700 bg-brand-50 font-bold text-brand-700',
+  open: 'border border-line',
+  taken: 'border border-line text-faint line-through',
+  picked: 'bg-ink text-bone',
 }
 
-export default function HeroVisual() {
-  return (
-    <div aria-hidden="true" className="relative h-[33.75rem] min-w-0 flex-[1_1_28rem]">
-      <div className="absolute inset-y-0 right-0 left-10 overflow-hidden rounded-[2.25rem] bg-mint">
-        <svg width="100%" height="100%" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
-          <circle cx="340" cy="60" r="120" fill="var(--color-mint-deep)" />
-          <circle cx="40" cy="380" r="90" fill="var(--color-peach)" />
-          <path
-            d="M0 250 Q100 210 200 250 T400 240"
-            fill="none"
-            stroke="var(--color-mint-line)"
-            strokeWidth="2"
-          />
-        </svg>
-      </div>
+export default function HeroVisual({ doctor }) {
+  const shown = doctor ?? SAMPLE
+  const day = addDays(parseISODate(today()), 3)
+  const month = formatMonthShort(day)
+  const dayLabel = `${formatWeekdayShort(day)} ${formatDayNumber(day)} ${month[0]}${month.slice(1).toLowerCase()}`
+  const place = [shown.specialty?.name, shown.clinicName].filter(Boolean).join(' · ')
 
-      <div className="absolute top-11 right-10 left-21 flex animate-floaty flex-col gap-4.5 rounded-3xl bg-white p-5.5 shadow-float motion-reduce:animate-none">
+  return (
+    <div
+      aria-hidden="true"
+      className="relative flex min-h-[32.5rem] min-w-0 flex-[1_1_27.5rem] animate-rise flex-col justify-center gap-5 overflow-hidden rounded-hero bg-ink dots px-8 py-10 stagger-2"
+    >
+      <div className="absolute -top-30 -right-27.5 size-80 rounded-full bg-ember opacity-90" />
+      <div className="relative flex w-[min(21.25rem,100%)] animate-floaty flex-col gap-3.5 self-start rounded-tile bg-paper p-5 text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)]">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-peach text-xl font-extrabold text-orange-800">
-            NH
+          <span className="flex size-13 items-center justify-center rounded-2xl bg-ember-soft font-display text-[1.1875rem] font-extrabold tracking-normal text-ember-ink">
+            {initials(shown)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[1.0625rem] font-bold">Dr. Nour Hassan</p>
-            <p className="text-sm text-slate-500">Cardiologist · 12 yrs experience</p>
+            <p className="truncate text-[1.0625rem] font-bold">{doctorName(shown)}</p>
+            <p className="truncate text-sm text-muted">{place}</p>
           </div>
-          <span className="rounded-[10px] bg-amber-100 px-2.5 py-1.5 text-small font-bold text-amber-800">
-            ★ 4.9
-          </span>
+          {shown.rating && <span className="text-sm font-bold">★ {shown.rating.toFixed(1)}</span>}
         </div>
-        <div className="grid grid-cols-5 gap-2 text-center">
-          {DAYS.map(([day, date], index) => (
-            <div
-              key={day}
-              className={
-                index === 1
-                  ? 'rounded-field bg-brand-700 py-2.5 text-white'
-                  : 'rounded-field bg-slate-100 py-2.5'
-              }
-            >
-              <p className={index === 1 ? 'text-xs opacity-85' : 'text-xs text-slate-500'}>{day}</p>
-              <p className="font-bold">{date}</p>
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {SLOTS.map((slot) => (
-            <span
-              key={slot.time}
-              className={`rounded-control px-3.5 py-2 text-sm font-semibold ${SLOT_STYLES[slot.state]}`}
-            >
-              {slot.time}
+        <p className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{dayLabel}</p>
+        <div className="grid grid-cols-3 gap-2 text-center text-sm font-semibold">
+          {SLOTS.map(([time, state]) => (
+            <span key={time} className={`rounded-xl py-2.5 ${SLOT_STYLES[state]}`}>
+              {time}
             </span>
           ))}
         </div>
       </div>
-
-      <div className="absolute bottom-24 left-0 flex w-72 items-center gap-3.5 rounded-[1.25rem] bg-white px-4.5 py-4 shadow-float">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-field bg-brand-100 text-brand-700">
-          <CheckIcon size={22} strokeWidth={2.6} />
+      <div className="relative flex w-[min(18.75rem,100%)] animate-toast items-center gap-3 self-end rounded-[20px] bg-ember px-4.5 py-4 text-ink">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-ember">
+          <CheckIcon size={18} strokeWidth={3} />
         </span>
         <div>
-          <p className="text-[0.9375rem] font-bold">Appointment confirmed</p>
-          <p className="text-small text-slate-500">Tue 15 · 10:30 · email sent</p>
+          <p className="font-bold">Visit confirmed</p>
+          <p className="text-sm">{dayLabel} · 11:00 · email sent</p>
         </div>
       </div>
-
-      <div className="absolute right-5 bottom-8 flex items-center gap-3 rounded-[1.125rem] bg-ink px-4.5 py-3.5 text-white shadow-float">
-        <CalendarIcon size={22} className="text-brand-300" />
-        <div>
-          <p className="text-xs text-slate-300">Next visit</p>
-          <p className="text-[0.9375rem] font-bold">in 2 days</p>
-        </div>
+      <div className="relative flex flex-wrap gap-2.5 self-start text-sm font-medium text-bone">
+        <span className="rounded-full border border-bone/25 px-3.5 py-2">{formatFee(shown.fee)} / visit</span>
+        <span className="rounded-full border border-bone/25 px-3.5 py-2">
+          {shown.experienceYears} yrs experience
+        </span>
       </div>
     </div>
   )

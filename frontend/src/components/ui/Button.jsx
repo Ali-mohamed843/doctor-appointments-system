@@ -3,20 +3,23 @@ import { cn } from '@/lib/cn'
 import Spinner from './Spinner'
 
 const VARIANTS = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 hover:text-white disabled:bg-slate-400',
-  secondary: 'border border-slate-300 bg-white text-ink hover:bg-slate-50 hover:text-ink',
-  danger: 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-700',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-ink',
-  dark: 'bg-ink text-white hover:bg-slate-800 hover:text-white',
-  inverse: 'bg-white text-brand-700 hover:bg-brand-50 hover:text-brand-800',
-  dashed: 'border border-dashed border-brand-300 text-brand-700 hover:bg-brand-50',
-  link: 'px-0 text-brand-700 hover:text-brand-800',
+  primary: 'bg-ink text-bone hover:bg-slate-800 hover:text-bone disabled:bg-slate-500',
+  accent: 'bg-ember text-ink font-bold hover:bg-brand-400 hover:text-ink',
+  secondary: 'border-[1.5px] border-ink bg-transparent text-ink hover:bg-ink/5 hover:text-ink',
+  outline: 'border border-line bg-transparent text-ink hover:border-ink hover:text-ink',
+  danger: 'border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 hover:text-rose-800',
+  ghost: 'text-stone hover:bg-sand hover:text-ink',
+  dark: 'bg-ink text-bone hover:bg-slate-800 hover:text-bone',
+  inverse: 'bg-bone text-ink hover:bg-paper hover:text-ink',
+  dashed: 'border-[1.5px] border-dashed border-mist text-ink hover:border-ink hover:text-ink',
+  link: 'px-0 text-ink underline underline-offset-4 hover:text-ember-deep',
 }
 
 const SIZES = {
-  sm: 'min-h-9 rounded-control px-3.5 text-small',
-  md: 'min-h-11 rounded-control px-4 text-sm',
-  lg: 'min-h-13 rounded-field px-6 text-base',
+  sm: 'min-h-9 rounded-[10px] px-3.5 text-small',
+  md: 'min-h-11 rounded-control px-4.5 text-[0.9375rem]',
+  lg: 'min-h-13 rounded-full px-6 text-[0.9375rem]',
+  xl: 'min-h-14 rounded-[18px] px-7 text-[1.0625rem]',
 }
 
 export default function Button({
@@ -32,9 +35,10 @@ export default function Button({
   ...rest
 }) {
   const classes = cn(
-    'inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+    'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-60',
     VARIANTS[variant],
     SIZES[size],
+    variant === 'link' && 'min-h-0 rounded-none',
     block && 'w-full',
     className,
   )
@@ -55,7 +59,7 @@ export default function Button({
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading && <Spinner size={16} />}
+      {loading && <Spinner size={16} className={variant === 'accent' ? '[&>path]:stroke-ink' : undefined} />}
       {children}
     </button>
   )

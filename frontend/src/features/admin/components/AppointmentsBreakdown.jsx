@@ -1,67 +1,70 @@
-import { useGetAppointmentsQuery } from '@/features/appointments/appointmentsApi'
 import { cn } from '@/lib/cn'
-import { formatMonthYear, formatRelativeDay } from '@/lib/dates'
-import { doctorName, fullName } from '@/lib/people'
+import { formatMonthYear } from '@/lib/dates'
 import { APPOINTMENT_STATUS, STATUS_LEGEND } from '@/lib/status'
-import { AppointmentBadge, Panel } from '@/components/ui'
+import { Panel } from '@/components/ui'
+
+const BAR = {
+  completed: 'bg-ink',
+  confirmed: 'bg-ember',
+  pending: 'bg-honey-deep',
+  cancelled: 'bg-mist',
+}
+
+const ORDER = ['completed', 'confirmed', 'pending', 'cancelled']
 
 export default function AppointmentsBreakdown({ stats, className }) {
-  const { data: recent = [] } = useGetAppointmentsQuery({ scope: 'upcoming', limit: 5 })
   const total = stats?.monthAppointments ?? 0
   const counts = stats?.byStatus ?? {}
   const label = STATUS_LEGEND.map((key) => `${APPOINTMENT_STATUS[key].label} ${counts[key] ?? 0}`).join(', ')
+  const share = (key) => (total ? Math.round(((counts[key] ?? 0) / total) * 100) : 0)
 
   return (
-    <Panel id="appointments" className={cn('flex min-w-0 flex-col gap-4.5 p-5.5', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[1.1875rem] font-bold">
-          All appointments · {stats ? formatMonthYear(`${stats.month}-01`) : '…'}
+    <Panel aria-labelledby="by-status" className={cn('flex min-w-0 flex-col gap-4.5 p-6', className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="by-status" className="text-xl font-bold">
+          By status
         </h2>
-        <span className="text-small font-semibold text-slate-500">{total} total</span>
+        <span className="text-small text-muted">
+          {stats ? formatMonthYear(`${stats.month}-01`) : '…'} · {total} total
+        </span>
       </div>
-      <div
-        role="img"
-        aria-label={label}
-        className="flex h-4 gap-[3px] overflow-hidden rounded-full bg-slate-100"
-      >
+      <div role="img" aria-label={label} className="flex h-9 gap-0.5 overflow-hidden rounded-[10px] bg-sand">
         {total > 0 &&
-          STATUS_LEGEND.map((key) => (
+          ORDER.map((key) => (
             <span
               key={key}
-              className={APPOINTMENT_STATUS[key].dot}
-              style={{ width: `${((counts[key] ?? 0) / total) * 100}%` }}
+              className={cn('origin-left animate-grow-x', BAR[key])}
+              style={{ flex: counts[key] ?? 0 }}
             />
           ))}
       </div>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {STATUS_LEGEND.map((key) => (
-          <div key={key} className="flex flex-col gap-1">
-            <dt className="flex items-center gap-1.5 text-small font-semibold text-slate-600">
-              <span className={cn('size-2.5 rounded-[3px]', APPOINTMENT_STATUS[key].dot)} />
-              {APPOINTMENT_STATUS[key].label}
-            </dt>
-            <dd className="text-[1.375rem] font-extrabold">{counts[key] ?? 0}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex flex-col border-t border-slate-100 pt-2">
-        <p className="py-2 text-xs font-bold tracking-[0.06em] text-slate-500 uppercase">Coming up</p>
-        {recent.length === 0 && <p className="py-2 text-sm text-slate-500">No upcoming appointments.</p>}
-        {recent.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center gap-3 border-b border-slate-100 py-2.5 text-sm last:border-0"
-          >
-            <span className="w-28 shrink-0 font-semibold text-slate-500">
-              {formatRelativeDay(item.date)} {item.startTime}
-            </span>
-            <span className="min-w-0 flex-1 truncate">
-              <strong>{fullName(item.patient)}</strong> with {doctorName(item.doctor)}
-            </span>
-            <AppointmentBadge appointment={item} />
-          </div>
-        ))}
-      </div>
+      <table className="w-full border-separate border-spacing-0 text-[0.9375rem]">
+        <thead>
+          <tr>
+            <th scope="col" className="w-3/5 pb-2 text-left text-xs font-semibold text-muted">
+              Status
+            </th>
+            <th scope="col" className="w-1/5 pb-2 text-right text-xs font-semibold text-muted">
+              Count
+            </th>
+            <th scope="col" className="w-1/5 pb-2 text-right text-xs font-semibold text-muted">
+              Share
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {ORDER.map((key) => (
+            <tr key={key}>
+              <th scope="row" className="border-t border-sand py-2 text-left font-medium">
+                <span className={cn('mr-2 inline-block size-2.5 rounded-[3px]', BAR[key])} />
+                {APPOINTMENT_STATUS[key].label}
+              </th>
+              <td className="border-t border-sand py-2 text-right font-bold">{counts[key] ?? 0}</td>
+              <td className="border-t border-sand py-2 text-right text-stone">{share(key)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Panel>
   )
 }

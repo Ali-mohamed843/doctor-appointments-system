@@ -20,7 +20,7 @@ import {
 } from '@/components/ui'
 
 const INPUT =
-  'min-h-11 min-w-0 flex-1 rounded-control border border-slate-300 px-3.5 text-sm outline-none focus:border-brand-700 focus:ring-4 focus:ring-brand-100'
+  'min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3.5 text-[0.9375rem] outline-none placeholder:text-faint focus:border-ink'
 
 function IconButton({ label, tone = 'plain', onClick, disabled, children }) {
   return (
@@ -31,10 +31,8 @@ function IconButton({ label, tone = 'plain', onClick, disabled, children }) {
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'flex size-9 shrink-0 items-center justify-center rounded-[10px] border disabled:opacity-50',
-        tone === 'danger'
-          ? 'border-rose-200 bg-rose-50 text-rose-700'
-          : 'border-slate-200 bg-white text-slate-600',
+        'flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-paper text-ink transition-colors disabled:opacity-50',
+        tone === 'danger' ? 'hover:border-rose-700 hover:text-rose-700' : 'hover:border-ink',
       )}
     >
       {children}
@@ -70,7 +68,7 @@ function SpecialtyRow({ specialty, showDescription }) {
 
   if (editing) {
     return (
-      <div className="flex flex-col gap-2 rounded-field bg-slate-50 p-2.5">
+      <div className="flex flex-col gap-2 rounded-[18px] bg-bone p-2.5">
         <div className="flex items-center gap-2">
           <label className="flex flex-1">
             <span className="sr-only">Specialty name</span>
@@ -104,14 +102,14 @@ function SpecialtyRow({ specialty, showDescription }) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-field bg-slate-50 px-3 py-2.5">
+    <div className="flex items-center gap-3 border-t border-sand px-1 py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold">{specialty.name}</p>
+        <p className="font-display text-xl font-bold">{specialty.name}</p>
         {showDescription && specialty.description && (
-          <p className="text-small text-slate-500">{specialty.description}</p>
+          <p className="text-sm text-stone">{specialty.description}</p>
         )}
       </div>
-      <span className="text-small text-slate-500">
+      <span className="rounded-full border border-line px-3 py-1 text-small whitespace-nowrap text-stone">
         {specialty.doctorCount} {specialty.doctorCount === 1 ? 'doctor' : 'doctors'}
       </span>
       <IconButton label={`Edit ${specialty.name}`} onClick={() => setEditing(true)}>
@@ -144,9 +142,12 @@ export default function SpecialtiesPanel({ showDescription = false, className })
   }
 
   return (
-    <Panel id="specialties" className={cn('flex min-w-0 flex-col gap-3 p-5.5', className)}>
-      <h2 className="mb-1 text-[1.1875rem] font-bold">Specialties</h2>
-      <form onSubmit={add} className="flex gap-2">
+    <Panel id="specialties" className={cn('flex min-w-0 flex-col gap-3 p-6', className)}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-xl font-bold">All specialties</h2>
+        <span className="text-small text-muted">{specialties.length} total</span>
+      </div>
+      <form onSubmit={add} className="mb-2 flex gap-2">
         <label className="flex flex-1">
           <span className="sr-only">New specialty name</span>
           <input

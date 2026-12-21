@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn'
 import { CheckIcon } from '@/components/ui'
 import { PASSWORD_RULES } from '../schemas'
 
-const TONES = ['bg-rose-600', 'bg-rose-600', 'bg-amber-600', 'bg-amber-600', 'bg-brand-700']
+const TONES = ['bg-rose-600', 'bg-rose-600', 'bg-honey-deep', 'bg-honey-deep', 'bg-ink']
 
 export default function PasswordStrength({ value = '' }) {
   const results = PASSWORD_RULES.map((rule) => ({ label: rule.label, passed: rule.test(value) }))
@@ -14,7 +14,10 @@ export default function PasswordStrength({ value = '' }) {
         {results.map((result, index) => (
           <span
             key={result.label}
-            className={cn('h-1.5 rounded-full', index < score ? TONES[score] : 'bg-slate-200')}
+            className={cn(
+              'h-1.5 rounded-full transition-colors duration-250',
+              index < score ? TONES[score] : 'bg-sand',
+            )}
           />
         ))}
       </div>
@@ -22,9 +25,16 @@ export default function PasswordStrength({ value = '' }) {
         {results.map((result) => (
           <li
             key={result.label}
-            className={cn('flex items-center gap-1.5', result.passed ? 'text-brand-700' : 'text-slate-500')}
+            className={cn('flex items-center gap-1.5', result.passed ? 'text-ink' : 'text-faint')}
           >
-            <CheckIcon size={14} strokeWidth={3} />
+            <span
+              className={cn(
+                'flex size-4 items-center justify-center rounded-full',
+                result.passed ? 'bg-ember text-ink' : 'bg-sand text-faint',
+              )}
+            >
+              <CheckIcon size={10} strokeWidth={3.5} />
+            </span>
             {result.label}
           </li>
         ))}

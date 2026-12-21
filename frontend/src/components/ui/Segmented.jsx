@@ -2,22 +2,28 @@ import { cn } from '@/lib/cn'
 
 const STYLES = {
   tabs: {
-    list: 'inline-flex rounded-field bg-slate-200 p-1',
-    item: 'min-h-11 rounded-[11px] px-4.5 text-sm font-bold',
-    on: 'bg-white text-ink shadow-tab',
-    off: 'text-slate-600 hover:text-ink',
+    list: 'inline-flex flex-wrap gap-1.5 self-start rounded-full bg-sand p-1.5',
+    item: 'min-h-11 rounded-full px-5 text-[0.9375rem] font-semibold',
+    on: 'bg-ink text-bone',
+    off: 'text-ink hover:bg-ink/5',
+  },
+  compact: {
+    list: 'inline-flex flex-wrap gap-1 self-start rounded-control bg-sand p-1',
+    item: 'min-h-10 rounded-[10px] px-3.5 text-sm font-semibold',
+    on: 'bg-ink text-bone',
+    off: 'text-ink hover:bg-ink/5',
   },
   pills: {
-    list: 'flex flex-wrap gap-2.5',
-    item: 'min-h-11 rounded-full border px-4 text-sm font-semibold',
-    on: 'border-brand-700 bg-brand-700 text-white',
-    off: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
+    list: 'flex flex-wrap gap-2',
+    item: 'nudge min-h-11 rounded-full border px-4.5 text-[0.9375rem] font-semibold',
+    on: 'border-ink bg-ink text-bone',
+    off: 'border-line bg-paper text-ink hover:border-ink',
   },
   chips: {
     list: 'flex flex-wrap gap-1.5',
-    item: 'min-h-10 rounded-[10px] border px-3.5 text-sm font-bold',
-    on: 'border-ink bg-ink text-white',
-    off: 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
+    item: 'min-h-10 rounded-[10px] border px-3.5 text-sm font-semibold',
+    on: 'border-ink bg-ink text-bone',
+    off: 'border-line bg-paper text-ink hover:border-ink',
   },
 }
 
@@ -37,14 +43,10 @@ export default function Segmented({ options, value, onChange, variant = 'tabs', 
             aria-selected={isTabs ? selected : undefined}
             aria-pressed={isTabs ? undefined : selected}
             onClick={() => onChange(option.value)}
-            className={cn(style.item, 'transition-colors', selected ? style.on : style.off)}
+            className={cn(style.item, 'transition-colors duration-250', selected ? style.on : style.off)}
           >
             {option.label}
-            {option.count !== undefined && (
-              <span className={cn('ml-1.5 text-xs', selected ? 'opacity-80' : 'text-slate-500')}>
-                {option.count}
-              </span>
-            )}
+            {option.count !== undefined && <span className="ml-1"> · {option.count}</span>}
           </button>
         )
       })}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useGetAppointmentsQuery } from '@/features/appointments/appointmentsApi'
-import { StatusLegend } from '@/features/appointments/components'
+import { cn } from '@/lib/cn'
+import { APPOINTMENT_STATUS, STATUS_LEGEND } from '@/lib/status'
 import { EmptyState, LoadError, PageHeader, PageLoader, Segmented } from '@/components/ui'
 import { useAppointmentActions } from '../useAppointmentActions'
 import DoctorAppointmentRow from '../components/DoctorAppointmentRow'
@@ -25,8 +26,9 @@ export default function DoctorAppointmentsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Your workspace"
         title="Appointments"
-        description="Approve requests, complete visits and leave notes for patients."
+        description="Confirm requests, complete visits and leave notes for patients."
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
@@ -35,14 +37,21 @@ export default function DoctorAppointmentsPage() {
           onChange={setView}
           options={Object.entries(VIEWS).map(([value, option]) => ({ value, label: option.label }))}
         />
-        <StatusLegend />
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-small text-stone">
+          {STATUS_LEGEND.map((key) => (
+            <span key={key} className="flex items-center gap-2">
+              <span className={cn('size-2.5 rounded-full', APPOINTMENT_STATUS[key].dot)} />
+              {APPOINTMENT_STATUS[key].label}
+            </span>
+          ))}
+        </div>
       </div>
       {isLoading ? (
         <PageLoader label="Loading appointments" />
       ) : error ? (
         <LoadError error={error} onRetry={refetch} />
       ) : data.length ? (
-        <div className="flex flex-col gap-3.5" role="tabpanel">
+        <div className="flex flex-col border-t border-ink" role="tabpanel">
           {data.map((appointment) => (
             <DoctorAppointmentRow
               key={appointment.id}
