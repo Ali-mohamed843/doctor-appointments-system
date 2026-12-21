@@ -11,6 +11,12 @@ function required(name) {
   return value
 }
 
+function secret(name) {
+  const value = required(name)
+  if (value.length < 32) throw new Error(`${name} must be at least 32 characters long`)
+  return value
+}
+
 export const IS_PRODUCTION = NODE_ENV === 'production'
 export const PORT = Number(process.env.PORT || 5000)
 export const MONGODB_URI = process.env.MONGODB_URI
@@ -18,8 +24,8 @@ export const MONGODB_DB = process.env.MONGODB_DB || 'careslot'
 export const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
 export const APP_TIMEZONE = process.env.APP_TIMEZONE || 'Africa/Cairo'
 
-export const JWT_ACCESS_SECRET = required('JWT_ACCESS_SECRET')
-export const JWT_REFRESH_SECRET = required('JWT_REFRESH_SECRET')
+export const JWT_ACCESS_SECRET = secret('JWT_ACCESS_SECRET')
+export const JWT_REFRESH_SECRET = secret('JWT_REFRESH_SECRET')
 export const ACCESS_TOKEN_TTL = process.env.ACCESS_TOKEN_TTL || '15m'
 export const REFRESH_TOKEN_DAYS = Number(process.env.REFRESH_TOKEN_DAYS || 7)
 export const COOKIE_SAME_SITE = process.env.COOKIE_SAME_SITE || 'lax'

@@ -1,7 +1,7 @@
 import { Doctor } from '../models/doctor.model.js'
 import { Patient } from '../models/patient.model.js'
 import { Specialty } from '../models/specialty.model.js'
-import { User } from '../models/user.model.js'
+import { burnPasswordCheck, User } from '../models/user.model.js'
 import { sendPasswordSetup, sendVerification } from '../utils/account-links.js'
 import { AppError } from '../utils/app-error.js'
 import {
@@ -115,7 +115,8 @@ export async function login(req, res, next) {
     const user = await User.findOne({ email: normalizeEmail(req.body?.email) }).select(
       '+password +tokenVersion',
     )
-    if (!user || !(await user.matchesPassword(req.body?.password))) {
+    const passwordMatches = user ? await user.matchesPassword(req.body?.password) : await burnPasswordCheck()
+    if (!passwordMatches) {
       throw new AppError(401, 'Email or password is incorrect.')
     }
     if (!user.emailVerified) {
