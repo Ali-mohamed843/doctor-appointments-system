@@ -195,6 +195,8 @@ All endpoints live under `/api/v1`. Responses look like `{ "success": true, "dat
 
 The app runs on Vercel as one project. `vercel.json` sends `/api/*` to the Express backend and everything else to the React build, so the site and the API share one domain.
 
+Security headers for the pages are set on the frontend service in `vercel.json`.
+
 Set these environment variables in the Vercel project: `MONGODB_URI`, `MONGODB_DB`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `TRUST_PROXY=1`, `APP_TIMEZONE`, and the `SMTP_*` values. In MongoDB Atlas, allow network access from `0.0.0.0/0`, because Vercel's servers have no fixed IP addresses.
 
 GitHub Actions (`.github/workflows/ci.yml`) lints, format-checks, tests and builds both apps on every push and pull request.
