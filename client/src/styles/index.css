@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: var(--color-teal-50);
+  --color-brand-100: var(--color-teal-100);
+  --color-brand-200: var(--color-teal-200);
+  --color-brand-300: var(--color-teal-300);
+  --color-brand-400: var(--color-teal-400);
+  --color-brand-500: var(--color-teal-500);
+  --color-brand-600: var(--color-teal-600);
+  --color-brand-700: var(--color-teal-700);
+  --color-brand-800: var(--color-teal-800);
+  --color-ink: #0f172a;
+  --color-canvas: #f5f8fa;
+  --color-mint: #ddf3ef;
+  --color-mint-deep: #c5ebe4;
+  --color-mint-line: #9ed9ce;
+  --color-step: #99d6cc;
+  --color-peach: #ffe1d9;
+  --color-chip: #cce7e3;
+  --color-mail: #e9eef2;
+
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+
+  --radius-control: 0.75rem;
+  --radius-field: 0.875rem;
+  --radius-tile: 1.375rem;
+  --radius-panel: 1.625rem;
+  --radius-hero: 1.75rem;
+  --radius-shell: 2rem;
+
+  --shadow-lift: 0 18px 40px -20px rgb(15 23 42 / 0.28);
+  --shadow-float: 0 30px 60px -30px rgb(15 23 42 / 0.35);
+  --shadow-search: 0 20px 50px -28px rgb(15 23 42 / 0.35);
+  --shadow-tab: 0 2px 8px rgb(15 23 42 / 0.08);
+
+  --animate-floaty: floaty 3.5s ease-in-out infinite alternate;
+  --animate-live: live 1.4s ease-out infinite;
+
+  @keyframes floaty {
+    from {
+      transform: translateY(8px);
+    }
+    to {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes live {
+    from {
+      box-shadow: 0 0 0 0 rgb(20 184 166 / 0.5);
+    }
+    to {
+      box-shadow: 0 0 0 8px rgb(20 184 166 / 0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
+
+  a {
+    @apply text-brand-700 transition-colors hover:text-brand-800;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+@utility lift {
+  @apply transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+}
