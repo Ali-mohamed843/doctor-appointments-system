@@ -129,7 +129,7 @@ export async function setUserStatus(req, res, next) {
     user.status = status
     if (status === 'blocked') user.tokenVersion += 1
     await user.save()
-    if (approvedDoctor) void sendDoctorApprovedEmail(user)
+    if (approvedDoctor) await sendDoctorApprovedEmail(user)
     sendData(res, await adminRow(user))
   } catch (error) {
     next(error)
