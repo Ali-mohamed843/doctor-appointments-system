@@ -1,8 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { selectAccessToken, sessionEnded, sessionStarted } from '@/features/auth/authSlice'
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL ?? '/api',
+const fetchQuery = fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_URL ?? '/api/v1',
   credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
     const token = selectAccessToken(getState())
@@ -10,6 +10,15 @@ const rawBaseQuery = fetchBaseQuery({
     return headers
   },
 })
+
+async function rawBaseQuery(args, api, extraOptions) {
+  const result = await fetchQuery(args, api, extraOptions)
+  if (result.error || !result.data || typeof result.data !== 'object' || !('success' in result.data)) {
+    return result
+  }
+  const { data, message } = result.data
+  return { ...result, data: data ?? { message } }
+}
 
 const NO_RETRY = new Set(['/auth/login', '/auth/refresh', '/auth/logout'])
 

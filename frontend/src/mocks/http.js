@@ -1,16 +1,16 @@
 import { HttpResponse, delay } from 'msw'
 import { db } from './db'
 
-export const API = import.meta.env.VITE_API_URL ?? '/api'
+export const API = import.meta.env.VITE_API_URL ?? '/api/v1'
 
 const ACCESS_TOKEN_MINUTES = 15
 
 export function ok(data, status = 200) {
-  return HttpResponse.json(data, { status })
+  return HttpResponse.json({ success: true, data }, { status })
 }
 
 export function fail(status, message, extra = {}) {
-  return HttpResponse.json({ message, ...extra }, { status })
+  return HttpResponse.json({ success: false, message, ...extra }, { status })
 }
 
 export function route(handler) {
