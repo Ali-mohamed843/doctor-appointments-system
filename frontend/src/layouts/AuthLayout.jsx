@@ -16,9 +16,9 @@ const POINTS = [
 
 export default function AuthLayout() {
   return (
-    <div className="min-h-screen p-4 sm:p-8">
-      <div className="mx-auto grid max-w-[77.5rem] gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-8">
-        <aside className="relative flex min-w-0 flex-col gap-6 overflow-hidden rounded-shell bg-brand-700 p-7 text-white sm:p-10 lg:min-h-[51rem] lg:gap-8 lg:p-11">
+    <div className="min-h-dvh p-4 sm:p-6 lg:h-dvh lg:p-4">
+      <div className="mx-auto grid max-w-[77.5rem] gap-6 lg:h-full lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6">
+        <aside className="relative flex min-w-0 flex-col gap-6 overflow-hidden rounded-shell bg-brand-700 p-7 text-white sm:p-10 lg:gap-8 lg:p-11">
           <svg
             aria-hidden="true"
             className="absolute -right-30 -bottom-30"
@@ -56,8 +56,8 @@ export default function AuthLayout() {
             ))}
           </div>
         </aside>
-        <main className="flex min-w-0 flex-col justify-center rounded-shell border border-slate-200 bg-white p-6 sm:p-12">
-          <div className="mx-auto w-full max-w-[31.25rem]">
+        <main className="no-scrollbar flex min-w-0 flex-col rounded-shell border border-slate-200 bg-white p-6 sm:p-10 lg:overflow-y-auto lg:px-12 lg:py-6">
+          <div className="m-auto w-full max-w-[31.25rem]">
             <Outlet />
             <ScrollRestoration />
           </div>
