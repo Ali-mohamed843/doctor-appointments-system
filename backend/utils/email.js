@@ -6,6 +6,10 @@ import { appointmentEmail, escapeHtml, layout, linkEmail } from './email-templat
 const APP_URL = CLIENT_URL.split(',')[0].trim().replace(/\/$/, '')
 
 async function deliver(to, subject, html) {
+  if (!mailer) {
+    console.warn(`Email is not configured, so "${subject}" was not sent. Set SMTP_HOST to send emails.`)
+    return
+  }
   try {
     await mailer.sendMail({ from: MAIL_FROM, to, subject, html })
   } catch (error) {

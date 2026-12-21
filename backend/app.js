@@ -3,6 +3,7 @@ import express from 'express'
 import { PORT, TRUST_PROXY } from './config/env.js'
 import { connectToDatabase } from './database/mongodb.js'
 import { errorHandler, notFoundRoute } from './middlewares/error.middleware.js'
+import { requireDatabase } from './middlewares/database.middleware.js'
 import { securityMiddleware } from './middlewares/security.middleware.js'
 import adminRouter from './routes/admin.routes.js'
 import appointmentRouter from './routes/appointment.routes.js'
@@ -22,6 +23,7 @@ app.use(express.urlencoded({ extended: false, limit: '100kb' }))
 app.use(cookieParser())
 
 app.use(securityMiddleware)
+app.use('/api', requireDatabase)
 
 app.get('/api/v1/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }))
 app.use('/api/v1/auth', authRouter)
