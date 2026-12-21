@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict'
+import { after, before, describe, test } from 'node:test'
+import { DEMO_PASSWORD, startApi } from './helpers/api.js'
+
+let api
+let admin
+let patient
+let User
+
+before(async () => {
+  api = await startApi()
+  admin = await api.login('admin@careslot.test')
+  patient = await api.login('patient@careslot.test')
+  ;({ User } = await import('../models/user.model.js'))
+})
+
+after(() => api.stop())
+
+describe('admin access', () => {
+  test('patients cannot reach admin routes', async () => {
+    const response = await api.call('/admin/stats', { token: patient.token })
+    assert.equal(response.status, 403)
+  })
+
+  test('stats count pending doctors', async () => {
+    const response = await api.call('/admin/stats', { token: admin.token })
+    assert.equal(response.status, 200)
+    assert.equal(response.body.data.pendingApprovals, 2)
+  })
+
+  test('search matches first and last name together', async () => {
+    const response = await api.call('/admin/users?q=ali%20moh', { token: admin.token })
+    assert.equal(response.body.data.length, 1)
+  })
+
+  test('a regex in the search box is treated as plain text', async () => {
+    const response = await api.call(`/admin/users?q=${encodeURIComponent('.*')}`, { token: admin.token })
+    assert.equal(response.status, 200)
+    assert.equal(response.body.data.length, 0)
+  })
+})
+
+describe('managing users', () => {
+  test('approving a pending doctor lets them log in', async () => {
+    const pending = await User.findOne({ email: 'k.rashad@careslot.test' })
+    const response = await api.call(`/admin/users/${pending.id}/status`, {
+      method: 'PATCH',
+      token: admin.token,
+      body: { status: 'active' },
+    })
+    assert.equal(response.status, 200)
+    const session = await api.login('k.rashad@careslot.test', DEMO_PASSWORD)
+    assert.equal(session.user.role, 'doctor')
+  })
+
+  test('blocking a user ends their current session', async () => {
+    const mona = await api.login('mona.saleh@careslot.test')
+    const user = await User.findOne({ email: 'mona.saleh@careslot.test' })
+    const blocked = await api.call(`/admin/users/${user.id}/status`, {
+      method: 'PATCH',
+      token: admin.token,
+      body: { status: 'blocked' },
+    })
+    assert.equal(blocked.status, 200)
+    const response = await api.call('/appointments', { token: mona.token })
+    assert.equal(response.status, 401)
+  })
+
+  test('admin accounts cannot be changed from the user list', async () => {
+    const response = await api.call(`/admin/users/${admin.user.id}/status`, {
+      method: 'PATCH',
+      token: admin.token,
+      body: { status: 'blocked' },
+    })
+    assert.equal(response.status, 403)
+  })
+
+  test('users with upcoming visits cannot be deleted', async () => {
+    const response = await api.call(`/admin/users/${patient.user.id}`, {
+      method: 'DELETE',
+      token: admin.token,
+    })
+    assert.equal(response.status, 409)
+  })
+})
+
+describe('specialties', () => {
+  test('admins create, rename and delete a specialty', async () => {
+    const created = await api.call('/specialties', {
+      method: 'POST',
+      token: admin.token,
+      body: { name: 'Ophthalmology', description: 'Eyes and vision' },
+    })
+    assert.equal(created.status, 201)
+    const renamed = await api.call(`/specialties/${created.body.data.id}`, {
+      method: 'PATCH',
+      token: admin.token,
+      body: { name: 'Eye care' },
+    })
+    assert.equal(renamed.body.data.name, 'Eye care')
+    const removed = await api.call(`/specialties/${created.body.data.id}`, {
+      method: 'DELETE',
+      token: admin.token,
+    })
+    assert.equal(removed.status, 200)
+  })
+
+  test('names are unique regardless of case', async () => {
+    const response = await api.call('/specialties', {
+      method: 'POST',
+      token: admin.token,
+      body: { name: 'cardiology' },
+    })
+    assert.equal(response.status, 409)
+  })
+
+  test('a specialty in use cannot be deleted', async () => {
+    const list = await api.call('/specialties')
+    const cardiology = list.body.data.find((item) => item.name === 'Cardiology')
+    const response = await api.call(`/specialties/${cardiology.id}`, {
+      method: 'DELETE',
+      token: admin.token,
+    })
+    assert.equal(response.status, 409)
+  })
+
+  test('patients cannot create specialties', async () => {
+    const response = await api.call('/specialties', {
+      method: 'POST',
+      token: patient.token,
+      body: { name: 'Nope' },
+    })
+    assert.equal(response.status, 403)
+  })
+})
+
+describe('settings', () => {
+  test('anyone can read the booking rules', async () => {
+    const response = await api.call('/settings')
+    assert.equal(response.body.data.cancellationWindowHours, 24)
+  })
+
+  test('out-of-range values are rejected', async () => {
+    const response = await api.call('/admin/settings', {
+      method: 'PUT',
+      token: admin.token,
+      body: { cancellationWindowHours: 500, bookingWindowDays: 30, defaultSlotMinutes: 30 },
+    })
+    assert.equal(response.status, 400)
+    assert.ok(response.body.errors.cancellationWindowHours)
+  })
+
+  test('valid values are saved', async () => {
+    const response = await api.call('/admin/settings', {
+      method: 'PUT',
+      token: admin.token,
+      body: { cancellationWindowHours: 12, bookingWindowDays: 45, defaultSlotMinutes: 15 },
+    })
+    assert.equal(response.status, 200)
+    const read = await api.call('/settings')
+    assert.equal(read.body.data.cancellationWindowHours, 12)
+  })
+})
