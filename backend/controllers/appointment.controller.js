@@ -123,7 +123,7 @@ export async function createAppointment(req, res, next) {
     })
     await saveBooking(appointment)
     const view = await presentAppointment(appointment)
-    void sendAppointmentEmail('booked', view, settings.cancellationWindowHours)
+    await sendAppointmentEmail('booked', view, settings.cancellationWindowHours)
     sendData(res, view, 201)
   } catch (error) {
     next(error)
@@ -159,7 +159,7 @@ export async function rescheduleAppointment(req, res, next) {
     appointment.set({ date: body.date, startTime: body.startTime, endTime, status: 'pending' })
     await saveBooking(appointment)
     const view = await presentAppointment(appointment)
-    void sendAppointmentEmail('rescheduled', view, settings.cancellationWindowHours)
+    await sendAppointmentEmail('rescheduled', view, settings.cancellationWindowHours)
     sendData(res, view)
   } catch (error) {
     next(error)
@@ -185,8 +185,8 @@ export async function updateAppointmentStatus(req, res, next) {
     await appointment.save()
     const view = await presentAppointment(appointment)
     const { cancellationWindowHours } = await getSettings()
-    if (status === 'confirmed') void sendAppointmentEmail('confirmed', view, cancellationWindowHours)
-    if (status === 'cancelled') void sendAppointmentEmail('declined', view, cancellationWindowHours)
+    if (status === 'confirmed') await sendAppointmentEmail('confirmed', view, cancellationWindowHours)
+    if (status === 'cancelled') await sendAppointmentEmail('declined', view, cancellationWindowHours)
     sendData(res, view)
   } catch (error) {
     next(error)
