@@ -36,8 +36,15 @@ userSchema.pre('save', async function hashPassword() {
   this.password = await bcrypt.hash(this.password, 12)
 })
 
+const TIMING_GUARD_HASH = '$2b$12$DCpSM1RpipuwZLkMPkhV1O4uzZ47bUHH46QmzohP3hbEkJFOmZ8l.'
+
+export async function burnPasswordCheck() {
+  await bcrypt.compare('careslot-timing-guard-miss', TIMING_GUARD_HASH)
+  return false
+}
+
 userSchema.methods.matchesPassword = function matchesPassword(candidate) {
-  if (!this.password || typeof candidate !== 'string') return false
+  if (!this.password || typeof candidate !== 'string') return burnPasswordCheck()
   return bcrypt.compare(candidate, this.password)
 }
 

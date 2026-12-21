@@ -23,7 +23,7 @@ authRouter.post('/login', authLimiter, login)
 authRouter.post('/refresh', refresh)
 authRouter.post('/logout', logout)
 authRouter.get('/me', authenticate, me)
-authRouter.patch('/password', authenticate, changePassword)
+authRouter.patch('/password', authLimiter, authenticate, changePassword)
 authRouter.post('/forgot-password', authLimiter, forgotPassword)
 authRouter.post('/reset-password', authLimiter, resetPassword)
 

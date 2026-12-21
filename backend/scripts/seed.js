@@ -34,11 +34,7 @@ function account(person, role, password) {
   }
 }
 
-async function seed() {
-  if (IS_PRODUCTION && !process.argv.includes('--force')) {
-    throw new Error('Refusing to reset a production database. Pass --force if you really mean it.')
-  }
-  await connectToDatabase()
+export async function seedDemoData() {
   await Promise.all(MODELS.map((model) => model.deleteMany({})))
   await Promise.all(MODELS.map((model) => model.syncIndexes()))
 
@@ -114,16 +110,26 @@ async function seed() {
     { timestamps: false },
   )
   await Setting.create({ key: 'global' })
+  return specialties.length
+}
 
+async function seed() {
+  if (IS_PRODUCTION && !process.argv.includes('--force')) {
+    throw new Error('Refusing to reset a production database. Pass --force if you really mean it.')
+  }
+  await connectToDatabase()
+  const specialtyCount = await seedDemoData()
   console.log(
-    `Seeded ${specialties.length} specialties, ${DOCTORS.length} doctors, ${PATIENTS.length} patients and ${APPOINTMENTS.length} appointments.`,
+    `Seeded ${specialtyCount} specialties, ${DOCTORS.length} doctors, ${PATIENTS.length} patients and ${APPOINTMENTS.length} appointments.`,
   )
   console.log('Demo logins: patient@careslot.test, doctor@careslot.test, admin@careslot.test')
 }
 
-seed()
-  .catch((error) => {
-    console.error(error.message)
-    process.exitCode = 1
-  })
-  .finally(() => disconnectFromDatabase())
+if (import.meta.main) {
+  seed()
+    .catch((error) => {
+      console.error(error.message)
+      process.exitCode = 1
+    })
+    .finally(() => disconnectFromDatabase())
+}
