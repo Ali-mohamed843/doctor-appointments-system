@@ -93,7 +93,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5.5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5">
       <AuthHeading title="Create your account">
         Already have one?{' '}
         <Link to="/login" className="font-bold">
@@ -162,7 +162,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <TextField
           label="Password"
           type="password"
@@ -176,7 +176,7 @@ export default function RegisterPage() {
       <Button type="submit" size="lg" block loading={isLoading}>
         Create {role} account
       </Button>
-      <p className="text-center text-small text-slate-500">
+      <p className="-mt-1.5 text-center text-small text-slate-500">
         By signing up you agree to the Terms and Privacy Policy.
       </p>
     </form>
