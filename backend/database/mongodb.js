@@ -1,13 +1,24 @@
 import mongoose from 'mongoose'
-import { MONGODB_URI } from '../config/env.js'
+import { MONGODB_DB, MONGODB_URI } from '../config/env.js'
 
-export async function connectToDatabase(uri = MONGODB_URI) {
-  if (!uri) throw new Error('MONGODB_URI is missing. Add it to your .env file')
-  mongoose.set('strictQuery', true)
-  await mongoose.connect(uri)
-  return mongoose.connection
+let connecting = null
+
+export function connectToDatabase(uri = MONGODB_URI) {
+  if (!uri) return Promise.reject(new Error('MONGODB_URI is missing. Add it to backend/.env'))
+  if (!connecting) {
+    mongoose.set('strictQuery', true)
+    connecting = mongoose
+      .connect(uri, { dbName: MONGODB_DB, serverSelectionTimeoutMS: 10000 })
+      .then(() => mongoose.connection)
+      .catch((error) => {
+        connecting = null
+        throw error
+      })
+  }
+  return connecting
 }
 
-export function disconnectFromDatabase() {
-  return mongoose.disconnect()
+export async function disconnectFromDatabase() {
+  connecting = null
+  await mongoose.disconnect()
 }
