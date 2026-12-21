@@ -5,9 +5,9 @@ import Spinner from './Spinner'
 import { AlertIcon, CheckIcon } from './icons'
 
 const ALERT_TONES = {
-  info: 'border-brand-200 bg-brand-50 text-brand-800',
-  success: 'border-brand-200 bg-brand-50 text-brand-800',
-  warning: 'border-amber-200 bg-amber-100 text-amber-800',
+  info: 'border-line bg-paper text-ink',
+  success: 'border-ember-soft bg-brand-50 text-ember-ink',
+  warning: 'border-honey-deep/40 bg-honey text-honey-ink',
   error: 'border-rose-200 bg-rose-50 text-rose-800',
 }
 
@@ -17,7 +17,7 @@ export function Alert({ tone = 'info', children, className }) {
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-3 rounded-field border px-4 py-3.5 text-sm font-semibold',
+        'flex items-start gap-3 rounded-[18px] border px-4 py-3.5 text-sm font-semibold',
         ALERT_TONES[tone],
         className,
       )}
@@ -30,9 +30,9 @@ export function Alert({ tone = 'info', children, className }) {
 
 export function PageLoader({ label = 'Loading' }) {
   return (
-    <div className="flex min-h-48 items-center justify-center gap-3 text-slate-500">
-      <Spinner />
-      <span className="text-sm font-semibold">{label}…</span>
+    <div className="flex min-h-48 items-center justify-center gap-3 text-muted">
+      <Spinner size={28} label={label} className="text-ink" />
+      <span className="text-[0.9375rem] font-semibold">{label}…</span>
     </div>
   )
 }
@@ -55,12 +55,12 @@ export function EmptyState({ title, description, action, className }) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-slate-300 p-12 text-center text-slate-600',
+        'flex flex-col items-center gap-3 rounded-panel border-[1.5px] border-dashed border-mist p-12 text-center text-stone',
         className,
       )}
     >
-      <p className="text-base font-bold text-ink">{title}</p>
-      {description && <p className="max-w-md text-sm">{description}</p>}
+      <p className="font-display text-2xl font-bold text-ink">{title}</p>
+      {description && <p className="max-w-md text-[0.9375rem] leading-relaxed">{description}</p>}
       {action}
     </div>
   )

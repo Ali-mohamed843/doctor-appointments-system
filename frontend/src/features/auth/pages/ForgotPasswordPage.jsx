@@ -1,6 +1,5 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'react-router'
 import { errorMessage } from '@/lib/api'
 import { Alert, Button, MailIcon, TextField } from '@/components/ui'
 import { useForgotPasswordMutation } from '../authApi'
@@ -23,7 +22,7 @@ export default function ForgotPasswordPage() {
         title="Check your inbox"
         actions={
           <Button to="/login" size="lg">
-            Back to log in
+            Back to sign in
           </Button>
         }
       >
@@ -38,23 +37,21 @@ export default function ForgotPasswordPage() {
     <form
       onSubmit={handleSubmit(({ email }) => requestReset(email))}
       noValidate
-      className="flex flex-col gap-5.5"
+      className="flex flex-col gap-6"
     >
       <AuthHeading title="Reset your password">
-        Remembered it?{' '}
-        <Link to="/login" className="font-bold">
-          Log in
-        </Link>
+        Enter the email you signed up with and we&apos;ll send you a link to choose a new one.
       </AuthHeading>
       {error && <Alert tone="error">{errorMessage(error)}</Alert>}
       <TextField
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
         error={errors.email?.message}
         {...register('email')}
       />
-      <Button type="submit" size="lg" block loading={isLoading}>
+      <Button type="submit" size="xl" block loading={isLoading}>
         Send reset link
       </Button>
     </form>

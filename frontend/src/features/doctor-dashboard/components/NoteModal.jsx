@@ -27,7 +27,7 @@ function NoteForm({ appointment, onClose }) {
         onChange={(event) => setNote(event.target.value)}
       />
       <div className="flex justify-end gap-2.5">
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Close
         </Button>
         <Button loading={isLoading} onClick={save}>

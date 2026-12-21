@@ -1,68 +1,75 @@
-import { Outlet, ScrollRestoration } from 'react-router'
-import { Logo, MailIcon, ShieldIcon } from '@/components/ui'
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { cn } from '@/lib/cn'
+import { Logo } from '@/components/ui'
 
-const POINTS = [
-  {
-    icon: MailIcon,
-    title: 'Verified by email',
-    text: 'We send a confirmation link to activate your account.',
-  },
-  {
-    icon: ShieldIcon,
-    title: 'Doctors are reviewed',
-    text: 'An admin approves every doctor before they go live.',
-  },
+const WORDS = ['booked.', 'confirmed.', 'remembered.']
+
+const TABS = [
+  { to: '/login', label: 'Sign in' },
+  { to: '/register', label: 'Create account' },
 ]
 
 export default function AuthLayout() {
+  const { pathname } = useLocation()
+  const showTabs = TABS.some((tab) => tab.to === pathname)
+
   return (
-    <div className="min-h-dvh p-4 sm:p-6 lg:h-dvh lg:p-4">
-      <div className="mx-auto grid max-w-[77.5rem] gap-6 lg:h-full lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6">
-        <aside className="relative flex min-w-0 flex-col gap-6 overflow-hidden rounded-shell bg-brand-700 p-7 text-white sm:p-10 lg:gap-8 lg:p-11">
-          <svg
-            aria-hidden="true"
-            className="absolute -right-30 -bottom-30"
-            width="460"
-            height="460"
-            viewBox="0 0 460 460"
-          >
-            <circle cx="230" cy="230" r="220" fill="none" stroke="var(--color-brand-500)" strokeWidth="2" />
-            <circle cx="230" cy="230" r="160" fill="none" stroke="var(--color-brand-500)" strokeWidth="2" />
-            <circle cx="230" cy="230" r="100" fill="var(--color-brand-600)" />
-          </svg>
-          <Logo inverse className="relative" />
-          <div className="relative flex flex-col gap-3 lg:mt-10 lg:gap-4">
-            <h1 className="text-3xl leading-[1.08] font-extrabold tracking-tight lg:text-[2.75rem]">
-              Healthcare that fits around your life.
-            </h1>
-            <p className="max-w-md text-[1.0625rem] leading-relaxed text-brand-100">
-              One account to book visits as a patient, or to run your practice as a doctor.
-            </p>
-          </div>
-          <div className="relative mt-auto hidden flex-col gap-3.5 lg:flex">
-            {POINTS.map(({ icon: Icon, title, text }) => (
-              <div
-                key={title}
-                className="flex items-center gap-3.5 rounded-2xl border border-white/20 bg-white/10 p-4"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-white text-brand-700">
-                  <Icon size={20} />
-                </span>
-                <div>
-                  <p className="font-bold">{title}</p>
-                  <p className="text-sm text-brand-100">{text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </aside>
-        <main className="no-scrollbar flex min-w-0 flex-col rounded-shell border border-slate-200 bg-white p-6 sm:p-10 lg:overflow-y-auto lg:px-12 lg:py-6">
-          <div className="m-auto w-full max-w-[31.25rem]">
-            <Outlet />
-            <ScrollRestoration />
-          </div>
-        </main>
-      </div>
+    <div className="flex min-h-dvh flex-col lg:h-dvh lg:flex-row">
+      <section className="relative flex min-h-[26rem] flex-col justify-between gap-12 overflow-hidden bg-ink dots px-8 py-10 text-bone sm:px-12 lg:min-h-0 lg:flex-1">
+        <Logo inverse className="relative" />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="absolute top-1/2 -right-45 -mt-65 size-130 animate-orbit"
+        >
+          <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(244 239 230 / 0.18)" strokeWidth="0.4" />
+          <circle cx="50" cy="50" r="30" fill="none" stroke="rgb(244 239 230 / 0.18)" strokeWidth="0.4" />
+          <circle cx="50" cy="4" r="3" fill="#FF6A3D" />
+          <circle cx="80" cy="50" r="2" fill="#F4EFE6" />
+        </svg>
+        <div className="relative flex max-w-[32.5rem] flex-col gap-5">
+          <h1 className="font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[1.05] font-extrabold tracking-[-0.045em]">
+            Your next visit,
+            <br />
+            <span className="inline-block h-[1.05em] overflow-hidden align-bottom">
+              <span className="flex animate-words flex-col text-ember">
+                {WORDS.map((word) => (
+                  <span key={word}>{word}</span>
+                ))}
+              </span>
+            </span>
+          </h1>
+          <p className="text-lg leading-relaxed text-mist">
+            Sign in to book, move or cancel visits. Doctors and admins use the same sign-in and land in their
+            workspace.
+          </p>
+        </div>
+        <p className="relative text-sm text-faint">© {new Date().getFullYear()} CareSlot</p>
+      </section>
+      <main className="no-scrollbar flex flex-1 px-6 py-12 lg:overflow-y-auto">
+        <div className="m-auto flex w-full max-w-[26.25rem] animate-rise flex-col gap-6">
+          {showTabs && (
+            <nav aria-label="Account" className="flex rounded-full bg-sand p-1.5">
+              {TABS.map((tab) => (
+                <NavLink
+                  key={tab.to}
+                  to={tab.to}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex min-h-11 flex-1 items-center justify-center rounded-full text-[0.9375rem] font-semibold transition-colors duration-250',
+                      isActive ? 'bg-ink text-bone hover:text-bone' : 'text-ink',
+                    )
+                  }
+                >
+                  {tab.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <Outlet />
+          <ScrollRestoration />
+        </div>
+      </main>
     </div>
   )
 }

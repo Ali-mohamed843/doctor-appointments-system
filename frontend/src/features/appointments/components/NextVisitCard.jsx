@@ -3,51 +3,54 @@ import { doctorName } from '@/lib/people'
 import { APPOINTMENT_STATUS } from '@/lib/status'
 import { Button } from '@/components/ui'
 
-export default function NextVisitCard({ appointment, canReschedule }) {
+export default function NextVisitCard({ appointment, canReschedule, onCancel }) {
   const { doctor } = appointment
+  const place = [doctor.clinicName, doctor.location].filter(Boolean).join(', ')
+  const details = [doctor.specialty?.name, place].filter(Boolean)
+
   return (
-    <section className="relative flex flex-wrap items-center gap-7 overflow-hidden rounded-hero bg-brand-700 p-7 text-white">
+    <section
+      aria-label="Next visit"
+      className="relative flex animate-rise flex-wrap items-center gap-8 overflow-hidden rounded-hero bg-ember p-7 text-ink sm:p-9"
+    >
       <svg
         aria-hidden="true"
-        className="absolute -top-15 -right-10"
-        width="300"
-        height="300"
-        viewBox="0 0 300 300"
+        viewBox="0 0 100 100"
+        className="absolute -top-22 -right-22 size-90 animate-spin-slow opacity-35"
       >
-        <circle cx="150" cy="150" r="140" fill="none" stroke="var(--color-brand-500)" strokeWidth="28" />
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#17120E" strokeWidth="0.6" strokeDasharray="2 3" />
+        <circle cx="50" cy="50" r="32" fill="none" stroke="#17120E" strokeWidth="0.6" />
       </svg>
-      <div className="relative flex h-25 w-23 flex-col items-center justify-center rounded-[1.375rem] bg-white text-brand-700">
-        <span className="text-small font-bold uppercase">{formatWeekdayShort(appointment.date)}</span>
-        <span className="text-4xl leading-none font-extrabold">{formatDayNumber(appointment.date)}</span>
-        <span className="text-small font-bold">{formatMonthShort(appointment.date)}</span>
+      <div className="relative flex size-33 flex-col items-center justify-center rounded-[2rem] bg-ink text-bone">
+        <span className="text-sm font-bold tracking-[0.1em] text-ember uppercase">
+          {formatWeekdayShort(appointment.date)}
+        </span>
+        <span className="font-display text-[3.5rem] leading-none font-extrabold">
+          {formatDayNumber(appointment.date)}
+        </span>
+        <span className="text-sm capitalize">{formatMonthShort(appointment.date).toLowerCase()}</span>
       </div>
-      <div className="relative flex flex-[1_1_16rem] flex-col gap-2">
-        <span className="text-small font-bold tracking-[0.08em] text-brand-100 uppercase">
-          Next visit · {describeDistance(appointment.date)}
+      <div className="relative flex min-w-0 flex-[1_1_20rem] flex-col gap-2">
+        <span className="self-start rounded-full bg-ink px-3 py-1.5 text-small font-bold text-bone">
+          {APPOINTMENT_STATUS[appointment.status].label} · {describeDistance(appointment.date)}
         </span>
-        <span className="text-2xl font-extrabold tracking-tight">
-          {doctorName(doctor)} · {doctor.specialty?.name}
-        </span>
-        <span className="text-brand-100">
-          {appointment.startTime} – {appointment.endTime}
-          {doctor.location && ` · ${doctor.location}`}
-        </span>
+        <p className="font-display text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.05] font-bold">
+          {appointment.startTime} with {doctorName(doctor)}
+        </p>
+        {details.length > 0 && <p className="text-base">{details.join(' · ')}</p>}
       </div>
-      <div className="relative flex flex-wrap gap-2.5">
-        <span className="flex items-center gap-2 rounded-control bg-brand-800 px-3.5 py-2.5 text-sm font-bold text-brand-100">
-          <span className="size-2 rounded-full bg-brand-400" />
-          {APPOINTMENT_STATUS[appointment.status].label}
-        </span>
-        {canReschedule && (
-          <Button
-            to={`/doctors/${doctor.id}?reschedule=${appointment.id}`}
-            variant="inverse"
-            className="text-ink"
-          >
+      {canReschedule && (
+        <div className="relative flex flex-wrap gap-2.5">
+          <Button to={`/doctors/${doctor.id}?reschedule=${appointment.id}`} size="xl">
             Reschedule
           </Button>
-        )}
-      </div>
+          {onCancel && (
+            <Button variant="secondary" size="xl" onClick={() => onCancel(appointment)}>
+              Cancel visit
+            </Button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

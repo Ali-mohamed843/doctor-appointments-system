@@ -37,13 +37,8 @@ export default function LoginPage() {
   const unverified = error?.data?.code === 'EMAIL_NOT_VERIFIED'
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5.5">
-      <AuthHeading title="Welcome back">
-        New to CareSlot?{' '}
-        <Link to="/register" className="font-bold">
-          Create an account
-        </Link>
-      </AuthHeading>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+      <AuthHeading title="Welcome back" />
 
       {error && (
         <Alert tone={unverified ? 'warning' : 'error'}>
@@ -65,10 +60,11 @@ export default function LoginPage() {
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
         error={errors.email?.message}
         {...register('email')}
       />
-      <div className="flex flex-col gap-2">
+      <div className="relative">
         <TextField
           label="Password"
           type="password"
@@ -76,13 +72,13 @@ export default function LoginPage() {
           error={errors.password?.message}
           {...register('password')}
         />
-        <Link to="/forgot-password" className="self-end text-sm font-bold">
+        <Link to="/forgot-password" className="absolute top-0 right-0 text-sm font-medium">
           Forgot password?
         </Link>
       </div>
 
-      <Button type="submit" size="lg" block loading={isLoading}>
-        Log in
+      <Button type="submit" size="xl" block loading={isLoading}>
+        Sign in
       </Button>
     </form>
   )

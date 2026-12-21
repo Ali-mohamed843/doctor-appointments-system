@@ -1,38 +1,57 @@
+import { Link } from 'react-router'
+import { formatRelativeDay } from '@/lib/dates'
 import { doctorName } from '@/lib/people'
-import { Avatar, Button } from '@/components/ui'
-import { formatFee, formatNextAvailable } from '../format'
+import { Avatar } from '@/components/ui'
+import { formatFee } from '../format'
 import RatingBadge from './RatingBadge'
 
 export default function DoctorCard({ doctor }) {
+  const bookUrl = `/doctors/${doctor.id}`
+  const place = [doctor.clinicName, doctor.location].filter(Boolean).join(', ')
+  const next = doctor.nextAvailable
+
   return (
-    <article className="flex lift flex-col gap-4.5 rounded-3xl border border-slate-200 bg-white p-5.5">
-      <div className="flex items-center gap-3.5">
-        <Avatar person={doctor} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[1.0625rem] font-bold">{doctorName(doctor)}</h2>
-          <p className="text-sm text-slate-500">
-            {doctor.specialty?.name} · {doctor.experienceYears} yrs
-          </p>
+    <article className="flex lift animate-rise flex-wrap items-center gap-5 rounded-[28px] border border-line bg-paper p-5">
+      <Avatar person={doctor} size="xl" />
+      <div className="flex min-w-0 flex-[1_1_13.75rem] flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-xl font-bold">{doctorName(doctor)}</h2>
+          {doctor.specialty?.name && (
+            <span className="rounded-full border border-line bg-bone px-2.5 py-1 text-small font-semibold">
+              {doctor.specialty.name}
+            </span>
+          )}
         </div>
+        <p className="text-[0.9375rem] text-stone">
+          {[place, `${doctor.experienceYears} yrs`].filter(Boolean).join(' · ')}
+        </p>
         <RatingBadge rating={doctor.rating} />
       </div>
-      <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">
-        {doctor.bio || 'Profile coming soon.'}
-      </p>
-      <div className="mt-auto flex items-center justify-between rounded-field bg-canvas px-3.5 py-3 text-sm">
-        <span className="flex items-center gap-2 font-semibold text-brand-700">
-          <span
-            className={
-              doctor.nextAvailable ? 'size-2 rounded-full bg-brand-500' : 'size-2 rounded-full bg-slate-400'
-            }
-          />
-          {formatNextAvailable(doctor.nextAvailable)}
-        </span>
-        <span className="font-bold">{formatFee(doctor.fee)}</span>
+      <div className="flex flex-[1_1_13.75rem] flex-col gap-2">
+        {next ? (
+          <>
+            <span className="text-xs font-bold tracking-[0.08em] text-muted uppercase">
+              Next free · {formatRelativeDay(next.date)}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              <Link to={bookUrl} className="rounded-xl border border-ink px-3.5 py-2.5 text-sm font-semibold">
+                {next.time}
+              </Link>
+            </div>
+          </>
+        ) : (
+          <span className="text-sm font-semibold text-muted">Fully booked for 2 weeks</span>
+        )}
       </div>
-      <Button to={`/doctors/${doctor.id}`} size="lg" className="text-[0.9375rem]">
-        View availability
-      </Button>
+      <div className="ml-auto flex flex-col items-end gap-2">
+        <span className="font-display text-2xl font-bold tracking-normal">{formatFee(doctor.fee)}</span>
+        <Link
+          to={bookUrl}
+          className="rounded-full bg-ink px-5 py-3 text-[0.9375rem] font-semibold text-bone hover:text-bone"
+        >
+          View &amp; book
+        </Link>
+      </div>
     </article>
   )
 }

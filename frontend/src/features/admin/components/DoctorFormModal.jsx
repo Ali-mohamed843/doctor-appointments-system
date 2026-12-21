@@ -114,10 +114,10 @@ function DoctorForm({ doctor, specialties, onClose }) {
       <TextField label="Phone" type="tel" optional error={errors.phone?.message} {...register('phone')} />
       <TextAreaField label="Bio" optional error={errors.bio?.message} {...register('bio')} />
       <div className="flex justify-end gap-2.5">
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Close
         </Button>
-        <Button type="submit" loading={createState.isLoading || updateState.isLoading}>
+        <Button type="submit" variant="accent" loading={createState.isLoading || updateState.isLoading}>
           {isEdit ? 'Save doctor' : 'Add doctor'}
         </Button>
       </div>

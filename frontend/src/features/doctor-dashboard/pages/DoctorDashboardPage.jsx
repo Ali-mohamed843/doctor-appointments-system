@@ -3,17 +3,8 @@ import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '@/features/auth/authSlice'
 import { useGetAppointmentsQuery } from '@/features/appointments/appointmentsApi'
 import { useGetDoctorStatsQuery } from '@/features/availability/availabilityApi'
-import { formatDayMonth, today } from '@/lib/dates'
-import {
-  Alert,
-  Button,
-  EmptyState,
-  LoadError,
-  PageHeader,
-  PageLoader,
-  Panel,
-  StatCard,
-} from '@/components/ui'
+import { formatDayMonth, greeting, today } from '@/lib/dates'
+import { Alert, Button, LoadError, PageHeader, PageLoader, Panel, StatCard } from '@/components/ui'
 import { useAppointmentActions } from '../useAppointmentActions'
 import RequestCard from '../components/RequestCard'
 import TodaySchedule from '../components/TodaySchedule'
@@ -21,6 +12,25 @@ import TodaySchedule from '../components/TodaySchedule'
 function currentMinutes() {
   const now = new Date()
   return now.getHours() * 60 + now.getMinutes()
+}
+
+function BookedTile({ booked, capacity }) {
+  const share = capacity ? Math.min(100, Math.round((booked / capacity) * 100)) : 0
+  return (
+    <StatCard
+      label="Booked next 7 days"
+      value={booked ?? '—'}
+      suffix={capacity !== undefined ? `/ ${capacity}` : undefined}
+      className="stagger-2"
+    >
+      <div className="h-1.5 rounded-full bg-sand">
+        <div
+          className="h-full origin-left animate-grow-x rounded-full bg-ink"
+          style={{ width: `${share}%` }}
+        />
+      </div>
+    </StatCard>
+  )
 }
 
 export default function DoctorDashboardPage() {
@@ -32,17 +42,15 @@ export default function DoctorDashboardPage() {
   const { setStatus, busyId } = useAppointmentActions()
 
   const todays = (schedule.data ?? []).filter((item) => item.status !== 'cancelled')
+  const doneToday = todays.filter((item) => item.status === 'completed').length
+  const pendingCount = requests.data?.length ?? stats.data?.pending ?? 0
 
   return (
     <>
       <PageHeader
         eyebrow={formatDayMonth(today())}
-        title={`Welcome back, Dr. ${user.firstName}`}
-        actions={
-          <Button to="/doctor/availability" variant="secondary" size="lg" className="text-base">
-            Edit availability
-          </Button>
-        }
+        title={`${greeting()}, Dr. ${user.firstName}`}
+        actions={<Button to="/doctor/availability">Block time off</Button>}
       />
 
       {user.status === 'pending' && (
@@ -55,43 +63,53 @@ export default function DoctorDashboardPage() {
       {stats.error ? (
         <LoadError error={stats.error} onRetry={stats.refetch} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(11.875rem,1fr))] gap-3.5">
           <StatCard
-            label="Today"
+            tone="ember"
+            label="Visits today"
             value={stats.data?.today ?? '—'}
             caption={
-              stats.data?.nextToday ? `appointments · next at ${stats.data.nextToday}` : 'appointments'
+              stats.data?.nextToday
+                ? `${doneToday} done · next at ${stats.data.nextToday}`
+                : `${doneToday} done`
             }
           />
           <StatCard
-            label="Pending requests"
+            label="Requests waiting"
             value={stats.data?.pending ?? '—'}
-            caption="waiting for your answer"
-            highlight
+            caption="answer to confirm"
+            className="stagger-1"
           />
+          <BookedTile booked={stats.data?.weekBooked} capacity={stats.data?.weekCapacity} />
           <StatCard
-            label="Next 7 days"
-            value={stats.data?.weekBooked ?? '—'}
-            caption={`booked of ${stats.data?.weekCapacity ?? 0} open slots`}
+            tone="ink"
+            label="Completed"
+            value={stats.data?.completed ?? '—'}
+            caption="visits since joining"
+            className="stagger-3"
           />
-          <StatCard label="Completed" value={stats.data?.completed ?? '—'} caption="visits since joining" />
         </div>
       )}
 
       <div className="flex flex-wrap items-start gap-6">
         {schedule.isLoading ? (
-          <Panel className="flex-[1_1_21rem] p-6">
+          <Panel className="flex-[999_1_28.75rem] p-6">
             <PageLoader />
           </Panel>
         ) : (
-          <TodaySchedule appointments={todays} nowMinutes={nowMinutes} />
+          <TodaySchedule
+            appointments={todays}
+            nowMinutes={nowMinutes}
+            busyId={busyId}
+            onComplete={(item) => setStatus(item, 'completed')}
+            className="flex-[999_1_28.75rem]"
+          />
         )}
 
-        <Panel className="flex min-w-0 flex-[999_1_26rem] flex-col gap-3.5 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[1.1875rem] font-bold">Appointment requests</h2>
-            <span className="text-small font-semibold text-slate-500">Approve, reject, or add a note</span>
-          </div>
+        <section aria-labelledby="requests-title" className="flex min-w-0 flex-[1_1_18.75rem] flex-col gap-3">
+          <h2 id="requests-title" className="text-xl font-bold">
+            Requests <span className="text-ember-deep">· {pendingCount}</span>
+          </h2>
           {requests.isLoading ? (
             <PageLoader />
           ) : requests.error ? (
@@ -106,13 +124,11 @@ export default function DoctorDashboardPage() {
               />
             ))
           ) : (
-            <EmptyState
-              title="You're all caught up"
-              description="New booking requests will show up here."
-              className="p-8"
-            />
+            <div className="animate-slide rounded-[22px] bg-ember p-6 text-[1.0625rem] font-bold">
+              All caught up. New booking requests will show up here.
+            </div>
           )}
-        </Panel>
+        </section>
       </div>
     </>
   )

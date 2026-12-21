@@ -4,11 +4,27 @@ const number = (value) => (value === undefined ? '—' : new Intl.NumberFormat('
 
 export default function AdminStats({ stats }) {
   return (
-    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-      <StatCard label="Patients" value={number(stats?.patients)} />
-      <StatCard label="Doctors" value={number(stats?.doctors)} />
-      <StatCard label="Awaiting approval" value={number(stats?.pendingApprovals)} highlight />
-      <StatCard label="Appointments this month" value={number(stats?.monthAppointments)} />
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(11.875rem,1fr))] gap-3.5">
+      <StatCard
+        tone="ink"
+        label="Appointments"
+        value={number(stats?.monthAppointments)}
+        caption="this month"
+      />
+      <StatCard label="Patients" value={number(stats?.patients)} caption="registered" className="stagger-1" />
+      <StatCard
+        label="Doctors"
+        value={number(stats?.doctors)}
+        caption="approved or blocked"
+        className="stagger-2"
+      />
+      <StatCard
+        tone="ember"
+        label="Need your approval"
+        value={number(stats?.pendingApprovals)}
+        caption="doctor accounts"
+        className="stagger-3"
+      />
     </div>
   )
 }

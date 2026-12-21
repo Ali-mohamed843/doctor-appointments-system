@@ -9,7 +9,7 @@ export default function AdminSpecialtiesPage() {
         title="Specialties"
         description="Specialties appear in search filters and on the landing page."
       />
-      <SpecialtiesPanel showDescription className="max-w-3xl" />
+      <SpecialtiesPanel showDescription className="max-w-3xl animate-rise" />
     </>
   )
 }

@@ -5,11 +5,13 @@ import DashboardLayout from '@/layouts/DashboardLayout'
 import RequireRole from '@/routes/RequireRole'
 import GuestOnly from '@/routes/GuestOnly'
 import RouteError from '@/routes/RouteError'
+import AppShell from './AppShell'
 
 const page = (load) => async () => ({ Component: (await load()).default })
 
 export const router = createBrowserRouter([
   {
+    element: <AppShell />,
     errorElement: <RouteError />,
     children: [
       {
@@ -41,7 +43,7 @@ export const router = createBrowserRouter([
         element: <RequireRole roles={['patient']} />,
         children: [
           {
-            element: <DashboardLayout />,
+            element: <PublicLayout />,
             children: [
               { path: 'doctors', lazy: page(() => import('@/features/doctors/pages/DoctorsPage')) },
               { path: 'doctors/:doctorId', lazy: page(() => import('@/features/booking/pages/BookingPage')) },

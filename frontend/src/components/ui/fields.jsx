@@ -3,8 +3,8 @@ import { cn } from '@/lib/cn'
 
 function controlClass(error, extra) {
   return cn(
-    'w-full rounded-control border bg-white px-3.5 py-3 font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50',
-    error ? 'border-rose-600 bg-rose-50' : 'border-slate-300',
+    'min-h-13 w-full rounded-field border bg-paper px-4 py-3 text-base text-ink outline-none transition placeholder:text-faint focus:border-ink focus:ring-2 focus:ring-ember focus:ring-offset-2 focus:ring-offset-bone disabled:bg-sand disabled:text-muted',
+    error ? 'border-rose-600 bg-rose-50' : 'border-line',
     extra,
   )
 }
@@ -14,7 +14,7 @@ function FieldShell({ id, label, hint, error, optional, hideLabel, className, ch
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label htmlFor={id} className={cn('text-sm font-semibold', hideLabel && 'sr-only')}>
         {label}
-        {optional && <span className="font-medium text-slate-500"> (optional)</span>}
+        {optional && <span className="font-medium text-muted"> (optional)</span>}
       </label>
       {children}
       {error ? (
@@ -23,7 +23,7 @@ function FieldShell({ id, label, hint, error, optional, hideLabel, className, ch
         </p>
       ) : (
         hint && (
-          <p id={`${id}-hint`} className="text-small text-slate-500">
+          <p id={`${id}-hint`} className="text-small text-muted">
             {hint}
           </p>
         )

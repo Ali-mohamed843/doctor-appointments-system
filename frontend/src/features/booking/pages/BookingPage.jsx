@@ -18,15 +18,9 @@ import {
 } from '@/lib/dates'
 import { doctorName } from '@/lib/people'
 import { useToast } from '@/lib/toast'
-import {
-  Alert,
-  ArrowLeftIcon,
-  Button,
-  CheckIcon,
-  LoadError,
-  PageLoader,
-  TextAreaField,
-} from '@/components/ui'
+import { Alert, ArrowLeftIcon, Button, LoadError, PageLoader } from '@/components/ui'
+import { formatFee } from '@/features/doctors/format'
+import { summarizeWorkingDays } from '../workingDays'
 import DayStrip from '../components/DayStrip'
 import DoctorProfileCard from '../components/DoctorProfileCard'
 import SlotGrid from '../components/SlotGrid'
@@ -35,29 +29,51 @@ const POLL_MS = 15000
 
 function BookingDone({ doctor, summary, rescheduled, onReset }) {
   return (
-    <div className="flex flex-col items-center gap-5 px-3 py-9 text-center">
-      <span className="flex size-23 items-center justify-center rounded-[1.875rem] bg-brand-100 text-brand-700">
-        <CheckIcon size={46} strokeWidth={2.4} />
+    <div className="flex flex-col items-start gap-4.5">
+      <span className="flex size-18 animate-pop items-center justify-center rounded-full bg-ember">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="m5 12 5 5 9-10"
+            stroke="#17120E"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="40"
+            strokeDashoffset="40"
+          >
+            <animate
+              attributeName="stroke-dashoffset"
+              from="40"
+              to="0"
+              begin="0.3s"
+              dur="0.7s"
+              fill="freeze"
+            />
+          </path>
+        </svg>
       </span>
-      <h2 className="text-[1.875rem] font-extrabold tracking-tight">
-        {rescheduled ? 'Appointment moved' : `Request sent to ${doctorName(doctor)}`}
-      </h2>
-      <p className="max-w-[27.5rem] leading-relaxed text-slate-600">
-        {summary}. Your slot is reserved and a confirmation email is on its way.
+      <p className="font-display text-[2.125rem] leading-[1.05] font-bold">
+        {rescheduled ? 'Visit moved.' : 'Request sent.'}
       </p>
-      <span className="rounded-full bg-amber-100 px-3.5 py-2 text-sm font-bold text-amber-800">
-        Status: Pending doctor approval
-      </span>
-      <div className="flex flex-wrap justify-center gap-2.5">
-        <Button to="/appointments" size="lg">
-          Go to my appointments
-        </Button>
-        {!rescheduled && (
-          <Button variant="ghost" size="lg" onClick={onReset}>
-            Book another slot
-          </Button>
-        )}
-      </div>
+      <p className="leading-relaxed text-mist">
+        {summary} with {doctorName(doctor)}. It shows as <b className="text-honey">Pending</b> until the
+        doctor confirms, and a confirmation email is on its way.
+      </p>
+      <Link
+        to="/appointments"
+        className="flex min-h-13 items-center rounded-control bg-bone px-5.5 font-bold text-ink hover:text-ink"
+      >
+        Go to My visits
+      </Link>
+      {!rescheduled && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="py-2 text-sm font-semibold text-bone underline underline-offset-4 hover:text-ember"
+        >
+          Book another time
+        </button>
+      )}
     </div>
   )
 }
@@ -98,7 +114,8 @@ export default function BookingPage() {
   const activeDay = days.find((day) => day.date === activeDate)
   const slot = activeDay?.slots.find((item) => item.time === pickedTime)
   const hasSlot = Boolean(slot?.available)
-  const summary = hasSlot ? `${formatDayMonth(activeDate)} · ${pickedTime}` : 'Pick a time slot'
+  const summary = hasSlot ? `${formatDayMonth(activeDate)} · ${pickedTime}` : 'Choose a time'
+  const workingDays = summarizeWorkingDays(doctor.workingDays)
 
   const nextWeek = toISODate(addDays(parseISODate(weekStart), 7))
   const canGoBack = weekStart > today()
@@ -135,18 +152,108 @@ export default function BookingPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto flex max-w-[77.5rem] flex-col gap-8 px-6 pt-8 pb-24">
       <Link
         to={rescheduleId ? '/appointments' : '/doctors'}
-        className="flex items-center gap-1.5 self-start text-sm font-bold"
+        className="flex items-center gap-1.5 self-start text-[0.9375rem] font-semibold text-stone"
       >
         <ArrowLeftIcon size={16} />
-        {rescheduleId ? 'My appointments' : 'All doctors'}
+        {rescheduleId ? 'My visits' : 'All doctors'}
       </Link>
-      <div className="flex flex-wrap items-start gap-6">
-        <DoctorProfileCard doctor={doctor} />
 
-        <section className="flex min-w-0 flex-[999_1_30rem] flex-col gap-5.5 rounded-hero border border-slate-200 bg-white p-5 sm:p-7">
+      <DoctorProfileCard doctor={doctor} />
+
+      <div className="flex flex-wrap items-start gap-8">
+        <div className="flex min-w-0 flex-[999_1_35rem] flex-col gap-8">
+          <section
+            aria-labelledby="pick-time"
+            className="flex flex-col gap-5 rounded-[32px] border border-line bg-paper p-5 sm:p-7"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="pick-time" className="font-display text-[1.875rem] font-bold tracking-[-0.02em]">
+                {rescheduleId ? 'Pick a new time' : 'Pick a time'}
+              </h2>
+              <span className="flex items-center gap-2 text-sm text-muted">
+                <span className="size-2 animate-live rounded-full bg-ember" />
+                {doctor.slotMinutes}-min visits · {formatMonthYear(activeDate ?? weekStart)}
+              </span>
+            </div>
+
+            {original && (
+              <Alert tone="warning">
+                Currently booked for {formatDayMonth(original.date)} at {original.startTime}. Your old time is
+                released when you confirm.
+              </Alert>
+            )}
+
+            <div className="flex items-center justify-between gap-2">
+              <Button variant="outline" size="sm" disabled={!canGoBack} onClick={() => moveWeek(-7)}>
+                ← Earlier
+              </Button>
+              <Button variant="outline" size="sm" disabled={!canGoForward} onClick={() => moveWeek(7)}>
+                Later →
+              </Button>
+            </div>
+
+            {slotsQuery.isLoading ? (
+              <PageLoader label="Checking open slots" />
+            ) : slotsQuery.error ? (
+              <LoadError error={slotsQuery.error} onRetry={slotsQuery.refetch} />
+            ) : (
+              <>
+                <DayStrip
+                  days={days}
+                  selected={activeDate}
+                  onSelect={(date) => {
+                    setPickedDate(date)
+                    setPickedTime(null)
+                  }}
+                />
+                {activeDay ? (
+                  <SlotGrid
+                    slots={activeDay.slots}
+                    selected={pickedTime}
+                    onSelect={setPickedTime}
+                    currentTime={original?.date === activeDay.date ? original.startTime : null}
+                  />
+                ) : (
+                  <p className="rounded-[18px] border border-dashed border-mist px-4 py-6 text-center text-sm text-stone">
+                    No open days this week. Try the next week.
+                  </p>
+                )}
+              </>
+            )}
+            <p className="text-sm text-muted">
+              Struck-through times are already booked. Times update live while this page is open.
+            </p>
+          </section>
+
+          <section className="flex flex-col gap-4">
+            <h2 className="font-display text-[1.875rem] font-bold tracking-[-0.02em]">About</h2>
+            <p className="max-w-[42.5rem] text-[1.0625rem] leading-[1.7] text-stone">
+              {doctor.bio || `${doctorName(doctor)} has not added a bio yet.`}
+            </p>
+            <div className="flex flex-wrap gap-2 text-sm">
+              {[
+                'Approved by CareSlot',
+                workingDays && `${workingDays} · ${doctor.slotMinutes}-min visits`,
+                doctor.location,
+                doctor.phone,
+              ]
+                .filter(Boolean)
+                .map((item) => (
+                  <span key={item} className="rounded-full border border-line px-3.5 py-2">
+                    {item}
+                  </span>
+                ))}
+            </div>
+          </section>
+        </div>
+
+        <aside
+          aria-label="Your booking"
+          className="flex max-w-full flex-[1_1_21.25rem] flex-col gap-5 rounded-[32px] bg-ink p-7 text-bone lg:sticky lg:top-24"
+        >
           {done ? (
             <BookingDone
               doctor={doctor}
@@ -156,100 +263,51 @@ export default function BookingPage() {
             />
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[1.375rem] font-extrabold tracking-tight">
-                  {rescheduleId ? 'Pick a new time' : 'Choose a time'} ·{' '}
-                  {formatMonthYear(activeDate ?? weekStart)}
-                </h2>
-                <span className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-small font-semibold text-brand-800">
-                  <span className="size-2 animate-live rounded-full bg-brand-500 motion-reduce:animate-none" />
-                  Live availability
-                </span>
+              <span className="text-small font-bold tracking-[0.08em] text-ember uppercase">
+                {rescheduleId ? 'Your new time' : 'Your booking'}
+              </span>
+              <p className="font-display text-[2.125rem] leading-[1.05] font-bold tracking-[-0.02em]">
+                {summary}
+              </p>
+              <div className="flex justify-between border-y border-bone/20 py-3.5 text-[0.9375rem]">
+                <span className="text-mist">Pay at the clinic</span>
+                <b>{formatFee(doctor.fee)}</b>
               </div>
-
-              {original && (
-                <Alert tone="warning">
-                  Currently booked for {formatDayMonth(original.date)} at {original.startTime}. Your old time
-                  is released when you confirm.
-                </Alert>
-              )}
-
-              <div className="flex items-center justify-between gap-2">
-                <Button variant="secondary" size="sm" disabled={!canGoBack} onClick={() => moveWeek(-7)}>
-                  ← Earlier
-                </Button>
-                <Button variant="secondary" size="sm" disabled={!canGoForward} onClick={() => moveWeek(7)}>
-                  Later →
-                </Button>
-              </div>
-
-              {slotsQuery.isLoading ? (
-                <PageLoader label="Checking open slots" />
-              ) : slotsQuery.error ? (
-                <LoadError error={slotsQuery.error} onRetry={slotsQuery.refetch} />
-              ) : (
-                <>
-                  <DayStrip
-                    days={days}
-                    selected={activeDate}
-                    onSelect={(date) => {
-                      setPickedDate(date)
-                      setPickedTime(null)
-                    }}
-                  />
-                  {activeDay ? (
-                    <div className="flex flex-col gap-2.5">
-                      <p className="text-sm font-bold text-slate-600">{formatDayMonth(activeDay.date)}</p>
-                      <SlotGrid
-                        slots={activeDay.slots}
-                        selected={pickedTime}
-                        onSelect={setPickedTime}
-                        currentTime={original?.date === activeDay.date ? original.startTime : null}
-                      />
-                    </div>
-                  ) : (
-                    <p className="rounded-field bg-canvas px-4 py-6 text-center text-sm text-slate-600">
-                      No open days this week. Try the next week.
-                    </p>
-                  )}
-                </>
-              )}
-
-              {hasSlot && (
-                <div className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3.5 text-sm font-semibold text-brand-800">
-                  <CheckIcon size={20} strokeWidth={2.6} />
-                  {pickedTime} is free. Confirm to reserve it.
-                </div>
-              )}
-
               {!rescheduleId && (
-                <TextAreaField
-                  label="Reason for visit"
-                  optional
-                  maxLength={500}
-                  placeholder="e.g. Follow-up on blood pressure readings"
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                />
+                <label className="flex flex-col gap-2 text-sm font-semibold">
+                  Reason for visit (optional)
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    placeholder="e.g. Follow-up on blood pressure"
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                    className="resize-y rounded-2xl border border-bone/25 bg-bone/6 px-3.5 py-3 text-[0.9375rem] font-normal text-bone outline-none placeholder:text-faint focus:border-ember"
+                  />
+                </label>
               )}
-
               {submitError && submitError.status !== 409 && (
                 <Alert tone="error">{errorMessage(submitError)}</Alert>
               )}
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
-                <div>
-                  <p className="text-small text-slate-500">Your appointment</p>
-                  <p className="text-[1.0625rem] font-extrabold">{summary}</p>
-                </div>
-                <Button size="lg" disabled={!hasSlot} loading={submitting} onClick={confirm}>
-                  {rescheduleId ? 'Confirm new time' : 'Confirm booking'}
-                </Button>
-              </div>
+              <Button
+                variant="accent"
+                size="xl"
+                disabled={!hasSlot}
+                loading={submitting}
+                onClick={confirm}
+                className="disabled:bg-bone/15 disabled:text-mist"
+              >
+                {rescheduleId ? 'Confirm new time' : 'Request this visit'}
+              </Button>
+              <p className="text-small leading-normal text-mist">
+                {rescheduleId
+                  ? 'Your old time is released the moment you confirm.'
+                  : `You'll get an email once ${doctorName(doctor)} confirms. You can cancel or move it from My visits.`}
+              </p>
             </>
           )}
-        </section>
+        </aside>
       </div>
-    </>
+    </div>
   )
 }

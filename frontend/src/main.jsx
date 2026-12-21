@@ -4,20 +4,15 @@ import App from '@/app/App'
 import '@/styles/index.css'
 
 async function enableMocks() {
-  if (import.meta.env.VITE_USE_MOCKS !== 'true') return null
-  const [{ worker }, { default: MockInbox }] = await Promise.all([
-    import('@/mocks/browser'),
-    import('@/mocks/MockInbox'),
-  ])
+  if (import.meta.env.VITE_USE_MOCKS !== 'true') return
+  const { worker } = await import('@/mocks/browser')
   await worker.start({ onUnhandledRequest: 'bypass', quiet: true })
-  return MockInbox
 }
 
-enableMocks().then((MockInbox) => {
+enableMocks().then(() => {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <App />
-      {MockInbox && <MockInbox />}
     </StrictMode>,
   )
 })

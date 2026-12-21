@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { errorMessage } from '@/lib/api'
 import { applyServerErrors } from '@/lib/forms'
 import { useToast } from '@/lib/toast'
 import { useGetSpecialtiesQuery } from '@/features/specialties/specialtiesApi'
-import { Alert, Button, MailIcon, SelectField, StethoscopeIcon, TextField, UserIcon } from '@/components/ui'
+import { Alert, Button, MailIcon, SelectField, TextField } from '@/components/ui'
 import { useRegisterMutation, useResendVerificationMutation } from '../authApi'
 import { registerSchema } from '../schemas'
+import AuthFootnote from '../components/AuthFootnote'
 import AuthHeading from '../components/AuthHeading'
 import PasswordStrength from '../components/PasswordStrength'
 import ResultPanel from '../components/ResultPanel'
@@ -63,10 +64,10 @@ export default function RegisterPage() {
         actions={
           <>
             <Button to="/login" size="lg">
-              Go to log in
+              Go to sign in
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="lg"
               loading={resending}
               onClick={async () => {
@@ -84,7 +85,7 @@ export default function RegisterPage() {
           activate your {sentTo.role} account.
         </p>
         {sentTo.role === 'doctor' && (
-          <p className="rounded-field bg-amber-100 px-4.5 py-3.5 text-sm font-semibold text-amber-800">
+          <p className="rounded-[18px] bg-honey px-4.5 py-3.5 text-sm font-semibold text-honey-ink">
             After you confirm, an admin reviews your profile before patients can book you.
           </p>
         )}
@@ -93,31 +94,29 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5">
-      <AuthHeading title="Create your account">
-        Already have one?{' '}
-        <Link to="/login" className="font-bold">
-          Log in
-        </Link>
-      </AuthHeading>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+      <AuthHeading title="Create your account" />
 
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
 
-      <div className="grid grid-cols-2 gap-3">
-        <RoleCard
-          selected={!isDoctor}
-          onSelect={() => setValue('role', 'patient')}
-          icon={UserIcon}
-          title="I'm a patient"
-          text="Book appointments"
-        />
-        <RoleCard
-          selected={isDoctor}
-          onSelect={() => setValue('role', 'doctor')}
-          icon={StethoscopeIcon}
-          title="I'm a doctor"
-          text="Offer my availability"
-        />
+      <div role="radiogroup" aria-labelledby="role-label" className="flex flex-col gap-2.5">
+        <span id="role-label" className="text-sm font-semibold">
+          I am a
+        </span>
+        <div className="grid grid-cols-2 gap-2.5">
+          <RoleCard
+            selected={!isDoctor}
+            onSelect={() => setValue('role', 'patient')}
+            title="Patient"
+            text="Book visits"
+          />
+          <RoleCard
+            selected={isDoctor}
+            onSelect={() => setValue('role', 'doctor')}
+            title="Doctor"
+            text="Offer my hours"
+          />
+        </div>
       </div>
 
       <div className="grid gap-3.5 sm:grid-cols-2">
@@ -173,12 +172,13 @@ export default function RegisterPage() {
         <PasswordStrength value={password} />
       </div>
 
-      <Button type="submit" size="lg" block loading={isLoading}>
+      <Button type="submit" size="xl" block loading={isLoading}>
         Create {role} account
       </Button>
-      <p className="-mt-1.5 text-center text-small text-slate-500">
-        By signing up you agree to the Terms and Privacy Policy.
-      </p>
+      <AuthFootnote>
+        We&apos;ll email you a link to verify your address. Doctor accounts go live after an admin approves
+        them.
+      </AuthFootnote>
     </form>
   )
 }
