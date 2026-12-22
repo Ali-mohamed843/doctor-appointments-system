@@ -6,7 +6,7 @@ export async function sendVerification(user) {
   await sendVerificationEmail(user, token)
 }
 
-export async function sendPasswordSetup(user, { subject, title, lead, hours = 1 }) {
+export async function sendPasswordSetup(user, { hours = 1, ...message }) {
   const token = await issueToken('reset', user._id, hours)
-  await sendPasswordEmail(user, token, { subject, title, lead, hours })
+  await sendPasswordEmail(user, token, { ...message, hours })
 }

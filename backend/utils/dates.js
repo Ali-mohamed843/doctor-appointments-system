@@ -45,3 +45,13 @@ export function formatLongDate(isoDate) {
     year: 'numeric',
   }).format(parseISODate(isoDate))
 }
+
+export function dateTile(isoDate) {
+  const date = parseISODate(isoDate)
+  const part = (options) => new Intl.DateTimeFormat('en-GB', options).format(date)
+  return {
+    weekday: part({ weekday: 'short' }).toUpperCase(),
+    day: part({ day: 'numeric' }),
+    month: part({ month: 'short' }),
+  }
+}
