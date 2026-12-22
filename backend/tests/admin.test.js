@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
+import { today } from '../utils/dates.js'
 import { DEMO_PASSWORD, startApi } from './helpers/api.js'
 
 let api
@@ -26,6 +27,18 @@ describe('admin access', () => {
     const response = await api.call('/admin/stats', { token: admin.token })
     assert.equal(response.status, 200)
     assert.equal(response.body.data.pendingApprovals, 2)
+  })
+
+  test('stats count the open visits of the next seven days', async () => {
+    const { week } = (await api.call('/admin/stats', { token: admin.token })).body.data
+    assert.equal(week.length, 7)
+    assert.equal(week[0].date, today())
+    assert.ok(week.some((day) => day.confirmed + day.pending > 0))
+    for (const { date, confirmed, pending } of week) {
+      const list = await api.call(`/appointments?scope=upcoming&date=${date}`, { token: admin.token })
+      const count = (status) => list.body.data.filter((item) => item.status === status).length
+      assert.deepEqual({ confirmed, pending }, { confirmed: count('confirmed'), pending: count('pending') })
+    }
   })
 
   test('search matches first and last name together', async () => {

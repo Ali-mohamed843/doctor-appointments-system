@@ -1,5 +1,5 @@
 import { http } from 'msw'
-import { today } from '@/lib/dates'
+import { addDays, today, toISODate } from '@/lib/dates'
 import { db, nextId, persist } from '../db'
 import { API, authenticate, fail, findOr404, isEmail, ok, readBody, route, validate } from '../http'
 import { sendEmail } from '../mail'
@@ -39,6 +39,15 @@ function readDoctorProfile(body) {
   }
 }
 
+function weekAhead() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = toISODate(addDays(new Date(), index))
+    const count = (status) =>
+      db.appointments.filter((item) => item.date === date && item.status === status).length
+    return { date, pending: count('pending'), confirmed: count('confirmed') }
+  })
+}
+
 export const adminHandlers = [
   http.get(
     `${API}/admin/stats`,
@@ -60,6 +69,7 @@ export const adminHandlers = [
         month,
         monthAppointments: monthly.length,
         byStatus,
+        week: weekAhead(),
       })
     }),
   ),

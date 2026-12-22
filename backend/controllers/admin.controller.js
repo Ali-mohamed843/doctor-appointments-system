@@ -1,11 +1,11 @@
-import { Appointment, APPOINTMENT_STATUSES } from '../models/appointment.model.js'
+import { ACTIVE_STATUSES, Appointment, APPOINTMENT_STATUSES } from '../models/appointment.model.js'
 import { Doctor } from '../models/doctor.model.js'
 import { Patient } from '../models/patient.model.js'
 import { Token } from '../models/token.model.js'
 import { User } from '../models/user.model.js'
 import { sendPasswordSetup } from '../utils/account-links.js'
 import { AppError, notFound } from '../utils/app-error.js'
-import { today } from '../utils/dates.js'
+import { shiftDate, today } from '../utils/dates.js'
 import { readDoctorProfile } from '../utils/doctor-profile.js'
 import { sendDoctorApprovedEmail } from '../utils/email.js'
 import { fetchPage } from '../utils/pagination.js'
@@ -15,6 +15,7 @@ import { EMAIL, escapeRegex, isId, normalizeEmail, queryValue, validate } from '
 import { doctorAccount, publicUser } from '../utils/views.js'
 
 const ADMIN_CREATED_LINK_HOURS = 72
+const WEEK_DAYS = 7
 
 async function adminRows(users) {
   const doctorIds = users.filter((user) => user.role === 'doctor').map((user) => user._id)
@@ -65,10 +66,24 @@ async function findDoctorUser(id) {
   return user
 }
 
+async function weekAhead(from) {
+  const days = Array.from({ length: WEEK_DAYS }, (_, index) => shiftDate(from, index))
+  const rows = await Appointment.aggregate([
+    { $match: { date: { $gte: days[0], $lte: days.at(-1) }, active: true } },
+    { $group: { _id: { date: '$date', status: '$status' }, count: { $sum: 1 } } },
+  ])
+  const counts = new Map(rows.map(({ _id, count }) => [`${_id.date} ${_id.status}`, count]))
+  return days.map((date) => ({
+    date,
+    ...Object.fromEntries(ACTIVE_STATUSES.map((status) => [status, counts.get(`${date} ${status}`) ?? 0])),
+  }))
+}
+
 export async function getStats(req, res, next) {
   try {
-    const month = today().slice(0, 7)
-    const [patients, doctors, pendingApprovals, monthly] = await Promise.all([
+    const now = today()
+    const month = now.slice(0, 7)
+    const [patients, doctors, pendingApprovals, monthly, week] = await Promise.all([
       User.countDocuments({ role: 'patient' }),
       User.countDocuments({ role: 'doctor', status: { $ne: 'pending' } }),
       User.countDocuments({ role: 'doctor', status: 'pending' }),
@@ -76,6 +91,7 @@ export async function getStats(req, res, next) {
         { $match: { date: { $gte: `${month}-01`, $lte: `${month}-31` } } },
         { $group: { _id: '$status', count: { $sum: 1 } } },
       ]),
+      weekAhead(now),
     ])
     const counts = new Map(monthly.map((row) => [row._id, row.count]))
     const byStatus = Object.fromEntries(
@@ -88,6 +104,7 @@ export async function getStats(req, res, next) {
       month,
       monthAppointments: Object.values(byStatus).reduce((total, count) => total + count, 0),
       byStatus,
+      week,
     })
   } catch (error) {
     next(error)

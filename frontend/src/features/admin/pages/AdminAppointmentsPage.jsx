@@ -2,22 +2,37 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGetAppointmentsQuery } from '@/features/appointments/appointmentsApi'
 import { isolate, specialtyName } from '@/i18n'
-import { formatShortDate } from '@/lib/dates'
+import { formatDayMonth, formatShortDate } from '@/lib/dates'
 import { doctorName, fullName } from '@/lib/people'
-import { AppointmentBadge, EmptyState, LoadError, PageHeader, PageLoader, Segmented } from '@/components/ui'
+import {
+  AppointmentBadge,
+  Button,
+  EmptyState,
+  LoadError,
+  PageHeader,
+  PageLoader,
+  Segmented,
+} from '@/components/ui'
 import { STATUS_LEGEND } from '@/lib/status'
 import { useGetAdminStatsQuery } from '../adminApi'
 import AppointmentsBreakdown from '../components/AppointmentsBreakdown'
+import WeekAhead from '../components/WeekAhead'
 
 const HEAD =
   'border-b border-line px-3 py-3.5 text-start text-xs font-bold tracking-[0.08em] text-muted uppercase'
 const CELL = 'border-b border-sand px-3 py-3'
 
+function listParams(status, day) {
+  if (status) return day ? { status, date: day } : { status }
+  return day ? { scope: 'upcoming', date: day } : {}
+}
+
 export default function AdminAppointmentsPage() {
   const { t } = useTranslation()
   const [status, setStatus] = useState('')
+  const [day, setDay] = useState('')
   const { data: stats } = useGetAdminStatsQuery()
-  const { data = [], isLoading, error, refetch } = useGetAppointmentsQuery(status ? { status } : {})
+  const { data = [], isLoading, error, refetch } = useGetAppointmentsQuery(listParams(status, day))
 
   const filters = [
     { value: '', label: t('admin.appointments.any') },
@@ -31,12 +46,22 @@ export default function AdminAppointmentsPage() {
         title={t('admin.appointments.title')}
         description={t('admin.appointments.description')}
       />
-      <AppointmentsBreakdown stats={stats} className="max-w-xl" />
+      <div className="flex flex-wrap items-stretch gap-6">
+        <AppointmentsBreakdown stats={stats} className="flex-[1_1_22rem]" />
+        <WeekAhead week={stats?.week} selected={day} onSelect={setDay} className="flex-[1_1_22rem]" />
+      </div>
       <section aria-labelledby="bookings" className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="bookings" className="text-xl font-bold">
-            {t('admin.appointments.all')}
-          </h2>
+          <div className="flex min-h-11 flex-wrap items-center gap-3">
+            <h2 id="bookings" aria-live="polite" className="text-xl font-bold">
+              {day ? formatDayMonth(day) : t('admin.appointments.all')}
+            </h2>
+            {day && (
+              <Button variant="secondary" size="sm" onClick={() => setDay('')}>
+                {t('admin.appointments.showAll')}
+              </Button>
+            )}
+          </div>
           <Segmented
             variant="compact"
             label={t('admin.appointments.filter')}
@@ -92,7 +117,7 @@ export default function AdminAppointmentsPage() {
             </table>
           </div>
         ) : (
-          <EmptyState title={t('admin.appointments.empty')} />
+          <EmptyState title={t(day ? 'admin.appointments.emptyDay' : 'admin.appointments.empty')} />
         )}
       </section>
     </>
