@@ -197,7 +197,8 @@ export async function createDoctor(req, res, next) {
     }
     await sendPasswordSetup(user, {
       subject: 'You have been added to CareSlot',
-      title: 'Welcome to CareSlot',
+      title: 'Welcome to',
+      accent: 'CareSlot.',
       lead: 'an admin created a doctor account for you. Choose a password to sign in.',
       hours: ADMIN_CREATED_LINK_HOURS,
     })

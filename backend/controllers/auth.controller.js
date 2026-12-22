@@ -182,8 +182,9 @@ export async function forgotPassword(req, res, next) {
     if (user) {
       await sendPasswordSetup(user, {
         subject: 'Reset your CareSlot password',
-        title: 'Reset your password',
-        lead: 'use the button below to choose a new password.',
+        title: 'Choose a new',
+        accent: 'password.',
+        lead: 'use the button below to set a new password for your account.',
       })
     }
     sendMessage(res, 'If an account exists for that email, a reset link is on its way.')
