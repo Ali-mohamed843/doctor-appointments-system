@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useGetAppointmentsQuery } from '@/features/appointments/appointmentsApi'
 import { cn } from '@/lib/cn'
@@ -6,21 +7,22 @@ import { doctorName, fullName } from '@/lib/people'
 import { AppointmentBadge, PageLoader, Panel } from '@/components/ui'
 
 export default function UpcomingAppointments({ className }) {
+  const { t } = useTranslation()
   const { data: recent = [], isLoading } = useGetAppointmentsQuery({ scope: 'upcoming', limit: 6 })
 
   return (
     <Panel aria-labelledby="coming-up" className={cn('flex min-w-0 flex-col gap-2 p-6', className)}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="coming-up" className="text-xl font-bold">
-          Coming up
+          {t('admin.overview.upcoming')}
         </h2>
         <Link to="/admin/appointments" className="text-sm font-semibold underline underline-offset-4">
-          All appointments
+          {t('admin.overview.allAppointments')}
         </Link>
       </div>
       {isLoading && <PageLoader />}
       {!isLoading && recent.length === 0 && (
-        <p className="py-2 text-[0.9375rem] text-stone">No upcoming appointments.</p>
+        <p className="py-2 text-[0.9375rem] text-stone">{t('admin.overview.none')}</p>
       )}
       {recent.map((item) => (
         <div
@@ -32,7 +34,10 @@ export default function UpcomingAppointments({ className }) {
           </span>
           <span className="min-w-0 flex-1 truncate">
             <strong>{fullName(item.patient)}</strong>
-            <span className="text-stone"> with {doctorName(item.doctor)}</span>
+            <span className="text-stone">
+              {' '}
+              {t('admin.overview.with', { doctor: doctorName(item.doctor) })}
+            </span>
           </span>
           <AppointmentBadge appointment={item} />
         </div>

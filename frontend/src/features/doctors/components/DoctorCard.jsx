@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { joinDetails, joinPlace, specialtyName } from '@/i18n'
 import { formatRelativeDay } from '@/lib/dates'
 import { doctorName } from '@/lib/people'
 import { Avatar } from '@/components/ui'
@@ -6,8 +8,9 @@ import { formatFee } from '../format'
 import RatingBadge from './RatingBadge'
 
 export default function DoctorCard({ doctor }) {
+  const { t } = useTranslation()
   const bookUrl = `/doctors/${doctor.id}`
-  const place = [doctor.clinicName, doctor.location].filter(Boolean).join(', ')
+  const place = joinPlace([doctor.clinicName, doctor.location])
   const next = doctor.nextAvailable
 
   return (
@@ -18,12 +21,12 @@ export default function DoctorCard({ doctor }) {
           <h2 className="text-xl font-bold">{doctorName(doctor)}</h2>
           {doctor.specialty?.name && (
             <span className="rounded-full border border-line bg-bone px-2.5 py-1 text-small font-semibold">
-              {doctor.specialty.name}
+              {specialtyName(doctor.specialty)}
             </span>
           )}
         </div>
         <p className="text-[0.9375rem] text-stone">
-          {[place, `${doctor.experienceYears} yrs`].filter(Boolean).join(' · ')}
+          {joinDetails([place, t('profile.doctor.years', { count: doctor.experienceYears })])}
         </p>
         <RatingBadge rating={doctor.rating} />
       </div>
@@ -31,7 +34,7 @@ export default function DoctorCard({ doctor }) {
         {next ? (
           <>
             <span className="text-xs font-bold tracking-[0.08em] text-muted uppercase">
-              Next free · {formatRelativeDay(next.date)}
+              {t('doctors.nextFree', { day: formatRelativeDay(next.date) })}
             </span>
             <div className="flex flex-wrap gap-1.5">
               <Link to={bookUrl} className="rounded-xl border border-ink px-3.5 py-2.5 text-sm font-semibold">
@@ -40,16 +43,16 @@ export default function DoctorCard({ doctor }) {
             </div>
           </>
         ) : (
-          <span className="text-sm font-semibold text-muted">Fully booked for 2 weeks</span>
+          <span className="text-sm font-semibold text-muted">{t('doctors.fullyBooked')}</span>
         )}
       </div>
-      <div className="ml-auto flex flex-col items-end gap-2">
+      <div className="ms-auto flex flex-col items-end gap-2">
         <span className="font-display text-2xl font-bold tracking-normal">{formatFee(doctor.fee)}</span>
         <Link
           to={bookUrl}
           className="rounded-full bg-ink px-5 py-3 text-[0.9375rem] font-semibold text-bone hover:text-bone"
         >
-          View &amp; book
+          {t('doctors.book')}
         </Link>
       </div>
     </article>

@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "title": "CareSlot",
+    "description": "Find a trusted specialist, see the times they are really free, and book in under a minute."
+  },
+  "language": {
+    "switch": "Change language"
+  },
+  "actions": {
+    "tryAgain": "Try again",
+    "close": "Close",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "backHome": "Back to home",
+    "logOut": "Log out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "status": {
+    "loading": "Loading",
+    "loadingMore": "Loading…",
+    "saving": "Saving…",
+    "session": "Checking your session"
+  },
+  "optional": "(optional)",
+  "choose": "Choose…",
+  "logoHome": "CareSlot home",
+  "none": "—",
+  "doctorName": "Dr. {{name}}",
+  "price": "{{amount}} EGP",
+  "new": "New",
+  "newDoctor": "New on CareSlot",
+  "errors": {
+    "load": "We could not load this right now.",
+    "generic": "Something went wrong. Please try again.",
+    "network": "Cannot reach the server. Check your connection."
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "← Previous",
+    "next": "Next →",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page {{page}}",
+    "position": "{{page}} of {{total}}"
+  },
+  "dates": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "todayInline": "today",
+    "tomorrowInline": "tomorrow",
+    "inDays_one": "in {{count}} day",
+    "inDays_other": "in {{count}} days"
+  },
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "appointmentStatus": {
+    "pending": {
+      "label": "Pending",
+      "meaning": "waiting for the doctor"
+    },
+    "confirmed": {
+      "label": "Confirmed",
+      "meaning": "you're booked"
+    },
+    "completed": {
+      "label": "Completed",
+      "meaning": "visit happened"
+    },
+    "cancelled": {
+      "label": "Cancelled",
+      "meaning": "by you or the doctor"
+    },
+    "rejected": {
+      "label": "Declined",
+      "meaning": "the doctor could not take it"
+    }
+  },
+  "userStatus": {
+    "pending": "Needs approval",
+    "active": "Active",
+    "blocked": "Blocked"
+  },
+  "roles": {
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "admin": "Admin"
+  },
+  "nav": {
+    "main": "Main",
+    "findDoctor": "Find a doctor",
+    "specialties": "Specialties",
+    "how": "How it works",
+    "forDoctors": "For doctors",
+    "visits": "My visits",
+    "signIn": "Sign in",
+    "book": "Book a visit",
+    "workspace": "Open workspace",
+    "account": "Your account",
+    "profile": "My profile"
+  },
+  "workspace": {
+    "label": "Workspace",
+    "fullAccess": "Full access",
+    "today": "Today",
+    "appointments": "Appointments",
+    "availability": "Availability",
+    "profile": "Profile",
+    "overview": "Overview",
+    "users": "Users",
+    "specialties": "Specialties",
+    "settings": "Settings"
+  },
+  "notFound": {
+    "code": "Error 404",
+    "broke": "Something broke",
+    "titleStart": "This page isn't on the",
+    "titleAccent": "schedule",
+    "description": "The link may be broken or the page may have moved.",
+    "routeTitle": "Page not found",
+    "routeDescription": "The page you are looking for does not exist.",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "Please reload the page or head back home."
+  },
+  "comma": ", "
+}

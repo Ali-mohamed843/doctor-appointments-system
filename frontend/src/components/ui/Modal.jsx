@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CloseIcon } from './icons'
 
 export default function Modal({ open, onClose, title, description, children }) {
+  const { t } = useTranslation()
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function Modal({ open, onClose, title, description, children }) {
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t('common.actions.close')}
               className="flex size-10 items-center justify-center rounded-xl border border-line text-ink hover:border-ink"
             >
               <CloseIcon size={18} />

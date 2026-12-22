@@ -1,3 +1,5 @@
+import { cn } from '@/lib/cn'
+
 function Svg({ size = 20, strokeWidth = 2, className, children }) {
   return (
     <svg
@@ -114,13 +116,13 @@ export const TrashIcon = (props) => (
 )
 
 export const LogoutIcon = (props) => (
-  <Svg {...props}>
+  <Svg {...props} className={cn('rtl:-scale-x-100', props.className)}>
     <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3" />
   </Svg>
 )
 
 export const ArrowLeftIcon = (props) => (
-  <Svg {...props}>
+  <Svg {...props} className={cn('rtl:-scale-x-100', props.className)}>
     <path d="M19 12H5M11 18l-6-6 6-6" />
   </Svg>
 )
@@ -199,5 +201,12 @@ export const BoneIcon = (props) => (
 export const PulseIcon = (props) => (
   <Svg {...props}>
     <path d="M3 12h4l2-6 4 12 2-6h6" />
+  </Svg>
+)
+
+export const GlobeIcon = (props) => (
+  <Svg {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3" />
   </Svg>
 )

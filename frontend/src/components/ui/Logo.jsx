@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
 
@@ -18,10 +19,13 @@ export function LogoMark({ inverse = false, size = 32 }) {
 }
 
 export default function Logo({ to = '/', inverse = false, badge, className }) {
+  const { t } = useTranslation()
+
   return (
     <Link
       to={to}
-      aria-label="CareSlot home"
+      dir="ltr"
+      aria-label={t('common.logoHome')}
       className={cn(
         'flex items-center gap-2.5 font-display text-2xl font-extrabold',
         inverse ? 'text-bone hover:text-bone' : 'text-ink hover:text-ink',

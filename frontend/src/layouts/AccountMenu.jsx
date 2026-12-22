@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useLogoutMutation } from '@/features/auth/authApi'
 import { initials } from '@/lib/people'
 import { LogoutIcon, UserIcon } from '@/components/ui'
 
 export default function AccountMenu({ user }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const boxRef = useRef(null)
   const [logout, { isLoading }] = useLogoutMutation()
@@ -37,8 +39,8 @@ export default function AccountMenu({ user }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label="Your account"
-        className="flex items-center gap-2.5 rounded-full border border-line bg-paper py-1.5 pr-3.5 pl-1.5 text-[0.9375rem] font-semibold transition hover:border-ink"
+        aria-label={t('common.nav.account')}
+        className="flex items-center gap-2.5 rounded-full border border-line bg-paper py-1.5 ps-1.5 pe-3.5 text-[0.9375rem] font-semibold transition hover:border-ink"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-ink text-small text-bone">
           {initials(user)}
@@ -48,9 +50,11 @@ export default function AccountMenu({ user }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 flex w-56 animate-rise flex-col gap-1 rounded-[20px] border border-line bg-paper p-2 shadow-float"
+          className="absolute end-0 mt-2 flex w-56 animate-rise flex-col gap-1 rounded-[20px] border border-line bg-paper p-2 shadow-float"
         >
-          <p className="truncate px-3 pt-1.5 pb-2 text-small text-muted">{user.email}</p>
+          <p dir="ltr" className="truncate px-3 pt-1.5 pb-2 text-small text-muted rtl:text-right">
+            {user.email}
+          </p>
           <Link
             role="menuitem"
             to="/profile"
@@ -58,17 +62,17 @@ export default function AccountMenu({ user }) {
             className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold hover:bg-sand"
           >
             <UserIcon size={18} />
-            My profile
+            {t('common.nav.profile')}
           </Link>
           <button
             role="menuitem"
             type="button"
             onClick={handleLogout}
             disabled={isLoading}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left font-semibold hover:bg-sand hover:text-ember-deep"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-start font-semibold hover:bg-sand hover:text-ember-deep"
           >
             <LogoutIcon size={18} />
-            Log out
+            {t('common.actions.logOut')}
           </button>
         </div>
       )}

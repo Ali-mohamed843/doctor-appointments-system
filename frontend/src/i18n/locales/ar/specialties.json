@@ -1,0 +1,27 @@
+{
+  "names": {
+    "Cardiology": "القلب",
+    "Dermatology": "الجلدية",
+    "Pediatrics": "الأطفال",
+    "Neurology": "المخ والأعصاب",
+    "Dentistry": "الأسنان",
+    "Orthopedics": "العظام",
+    "Ophthalmology": "العيون",
+    "Psychiatry": "الطب النفسي",
+    "Gynecology": "النساء والتوليد",
+    "Urology": "المسالك البولية",
+    "Oncology": "الأورام",
+    "Internal Medicine": "الباطنة",
+    "General Surgery": "الجراحة العامة",
+    "ENT": "الأنف والأذن والحنجرة",
+    "No specialty": "بلا تخصص"
+  },
+  "descriptions": {
+    "Heart & vessels": "القلب والأوعية الدموية",
+    "Skin, hair & nails": "الجلد والشعر والأظافر",
+    "Kids & newborns": "الأطفال وحديثو الولادة",
+    "Brain & nerves": "المخ والأعصاب",
+    "Teeth & gums": "الأسنان واللثة",
+    "Bones & joints": "العظام والمفاصل"
+  }
+}

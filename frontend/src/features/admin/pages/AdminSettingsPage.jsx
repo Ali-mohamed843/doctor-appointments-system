@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -21,15 +22,20 @@ import { useSaveSettingsMutation } from '../adminApi'
 
 const settingsSchema = z.object({
   cancellationWindowHours: z
-    .number({ error: 'Enter a number' })
-    .int()
-    .min(0)
-    .max(168, 'Use 168 hours or less'),
-  bookingWindowDays: z.number({ error: 'Enter a number' }).int().min(1).max(180, 'Use 180 days or less'),
-  defaultSlotMinutes: z.number().refine((value) => SLOT_LENGTHS.includes(value), 'Choose a visit length'),
+    .number({ error: 'validation.number' })
+    .int('validation.hours')
+    .min(0, 'validation.hours')
+    .max(168, 'validation.hours'),
+  bookingWindowDays: z
+    .number({ error: 'validation.number' })
+    .int('validation.days')
+    .min(1, 'validation.days')
+    .max(180, 'validation.days'),
+  defaultSlotMinutes: z.number().refine((value) => SLOT_LENGTHS.includes(value), 'validation.visitLength'),
 })
 
 function SettingsForm({ settings }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const [save, { isLoading, error }] = useSaveSettingsMutation()
   const {
@@ -47,7 +53,7 @@ function SettingsForm({ settings }) {
       return
     }
     reset(result.data)
-    notify('Settings saved.')
+    notify(t('admin.settings.saved'))
   }
 
   return (
@@ -59,29 +65,29 @@ function SettingsForm({ settings }) {
     >
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
       <TextField
-        label="Cancellation window (hours)"
+        label={t('admin.settings.cancellation')}
         type="number"
         min="0"
-        hint="Patients can cancel or reschedule until this many hours before a visit."
+        hint={t('admin.settings.cancellationHint')}
         error={errors.cancellationWindowHours?.message}
         {...register('cancellationWindowHours', { valueAsNumber: true })}
       />
       <TextField
-        label="Booking window (days)"
+        label={t('admin.settings.window')}
         type="number"
         min="1"
-        hint="How far ahead patients can book."
+        hint={t('admin.settings.windowHint')}
         error={errors.bookingWindowDays?.message}
         {...register('bookingWindowDays', { valueAsNumber: true })}
       />
       <SelectField
-        label="Default visit length for new doctors"
+        label={t('admin.settings.length')}
         error={errors.defaultSlotMinutes?.message}
         {...register('defaultSlotMinutes', { valueAsNumber: true })}
       >
         {SLOT_LENGTHS.map((minutes) => (
           <option key={minutes} value={minutes}>
-            {minutes} minutes
+            {t('admin.settings.minutes', { count: minutes })}
           </option>
         ))}
       </SelectField>
@@ -93,18 +99,23 @@ function SettingsForm({ settings }) {
         disabled={!isDirty}
         className="self-start"
       >
-        Save settings
+        {t('admin.settings.save')}
       </Button>
     </Panel>
   )
 }
 
 export default function AdminSettingsPage() {
+  const { t } = useTranslation()
   const { data, isLoading, error, refetch } = useGetSettingsQuery()
 
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Settings" description="Rules that apply to every booking." />
+      <PageHeader
+        eyebrow={t('admin.eyebrow')}
+        title={t('admin.settings.title')}
+        description={t('admin.settings.description')}
+      />
       {isLoading ? (
         <PageLoader />
       ) : error ? (

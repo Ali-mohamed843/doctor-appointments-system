@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { isolate } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { toMinutes } from '@/lib/schedule'
 import { fullName } from '@/lib/people'
@@ -38,6 +40,7 @@ function lookFor(item, nowMinutes) {
 }
 
 export default function TodaySchedule({ appointments, nowMinutes, busyId, onComplete, className }) {
+  const { t } = useTranslation()
   const nextId = appointments.find(
     (item) => item.status === 'confirmed' && toMinutes(item.startTime) > nowMinutes,
   )?.id
@@ -46,21 +49,21 @@ export default function TodaySchedule({ appointments, nowMinutes, busyId, onComp
     <Panel aria-labelledby="schedule-title" className={cn('flex min-w-0 flex-col gap-1.5 p-6', className)}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="schedule-title" className="text-xl font-bold">
-          Today&apos;s schedule
+          {t('doctor.schedule.title')}
         </h2>
         <span className="text-small text-muted">
-          {appointments.length} {appointments.length === 1 ? 'visit' : 'visits'}
+          {t('doctor.schedule.visits', { count: appointments.length })}
         </span>
       </div>
       {appointments.length === 0 && (
         <p className="rounded-[18px] border-[1.5px] border-dashed border-mist px-4 py-6 text-center text-[0.9375rem] text-stone">
-          No visits booked for today.
+          {t('doctor.schedule.empty')}
         </p>
       )}
       {appointments.map((item) => {
         const look = lookFor(item, nowMinutes)
         const style = LOOKS[look]
-        const status = APPOINTMENT_STATUS[appointmentStatusKey(item)]
+        const statusKey = appointmentStatusKey(item)
         const minutesAway = toMinutes(item.startTime) - nowMinutes
         return (
           <div key={item.id} className="flex items-stretch gap-4">
@@ -80,12 +83,14 @@ export default function TodaySchedule({ appointments, nowMinutes, busyId, onComp
               <div className="min-w-0 flex-[1_1_11rem]">
                 <p className="truncate font-bold">{fullName(item.patient)}</p>
                 <p className="truncate text-small opacity-80">
-                  {item.reason || 'Visit'}
-                  {item.id === nextId && minutesAway > 0 && ` · in ${minutesAway} min`}
+                  {isolate(item.reason) || t('doctor.visit')}
+                  {item.id === nextId &&
+                    minutesAway > 0 &&
+                    ` · ${t('doctor.schedule.inMinutes', { count: minutesAway })}`}
                 </p>
               </div>
-              <Badge className={cn('px-2.5 py-1 text-xs', style.tag || status.badge)}>
-                {look === 'now' ? 'Now' : status.label}
+              <Badge className={cn('px-2.5 py-1 text-xs', style.tag || APPOINTMENT_STATUS[statusKey].badge)}>
+                {look === 'now' ? t('doctor.schedule.now') : t(`common.appointmentStatus.${statusKey}.label`)}
               </Badge>
               {look === 'now' && onComplete && (
                 <button
@@ -94,7 +99,7 @@ export default function TodaySchedule({ appointments, nowMinutes, busyId, onComp
                   onClick={() => onComplete(item)}
                   className="min-h-9 rounded-xl border border-current px-3.5 text-small font-semibold disabled:opacity-60"
                 >
-                  Mark done
+                  {t('doctor.schedule.done')}
                 </button>
               )}
             </div>

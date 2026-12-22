@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useGetSpecialtiesQuery } from '@/features/specialties/specialtiesApi'
+import { formatNumber, specialtyName } from '@/i18n'
 import { errorMessage } from '@/lib/api'
 import { applyServerErrors } from '@/lib/forms'
 import { doctorName } from '@/lib/people'
@@ -26,6 +28,7 @@ import ProfileShell from '../components/ProfileShell'
 import SectionTitle from '../components/SectionTitle'
 
 function DoctorForm({ profile, specialties }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const [save, { isLoading, error }] = useUpdateDoctorProfileMutation()
   const {
@@ -56,64 +59,82 @@ function DoctorForm({ profile, specialties }) {
       return
     }
     reset(values)
-    notify('Profile saved.')
+    notify(t('profile.saved'))
   }
 
   return (
     <Panel as="form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5 p-7">
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
-      <SectionTitle title="Contact" description="How the clinic and admins reach you." />
+      <SectionTitle title={t('profile.doctor.contact')} description={t('profile.doctor.contactHint')} />
       <div className="grid gap-3.5 sm:grid-cols-2">
-        <TextField label="First name" error={errors.firstName?.message} {...register('firstName')} />
-        <TextField label="Last name" error={errors.lastName?.message} {...register('lastName')} />
-        <TextField label="Email" value={profile.email} disabled />
-        <TextField label="Phone" type="tel" optional error={errors.phone?.message} {...register('phone')} />
+        <TextField
+          label={t('auth.fields.firstName')}
+          error={errors.firstName?.message}
+          {...register('firstName')}
+        />
+        <TextField
+          label={t('auth.fields.lastName')}
+          error={errors.lastName?.message}
+          {...register('lastName')}
+        />
+        <TextField label={t('auth.fields.email')} type="email" value={profile.email} disabled />
+        <TextField
+          label={t('profile.fields.phone')}
+          type="tel"
+          optional
+          error={errors.phone?.message}
+          {...register('phone')}
+        />
       </div>
 
       <div className="mt-3">
-        <SectionTitle title="Practice" description="Patients compare these when they choose a doctor." />
+        <SectionTitle title={t('profile.doctor.practice')} description={t('profile.doctor.practiceHint')} />
       </div>
       <div className="grid gap-3.5 sm:grid-cols-2">
-        <SelectField label="Specialty" error={errors.specialtyId?.message} {...register('specialtyId')}>
+        <SelectField
+          label={t('auth.fields.specialty')}
+          error={errors.specialtyId?.message}
+          {...register('specialtyId')}
+        >
           {specialties.map((specialty) => (
             <option key={specialty.id} value={specialty.id}>
-              {specialty.name}
+              {specialtyName(specialty)}
             </option>
           ))}
         </SelectField>
-        <TextField label="License number" value={profile.licenseNumber} disabled />
+        <TextField label={t('auth.fields.license')} dir="ltr" value={profile.licenseNumber} disabled />
         <TextField
-          label="Years of experience"
+          label={t('profile.fields.years')}
           type="number"
           min="0"
           error={errors.experienceYears?.message}
           {...register('experienceYears', { valueAsNumber: true })}
         />
         <TextField
-          label="Fee per visit (EGP)"
+          label={t('profile.fields.fee')}
           type="number"
           min="0"
           error={errors.fee?.message}
           {...register('fee', { valueAsNumber: true })}
         />
         <TextField
-          label="Clinic name"
+          label={t('profile.fields.clinic')}
           optional
           error={errors.clinicName?.message}
           {...register('clinicName')}
         />
         <TextField
-          label="Location"
+          label={t('profile.fields.location')}
           optional
-          placeholder="e.g. Nasr City, Cairo"
+          placeholder={t('profile.fields.locationExample')}
           error={errors.location?.message}
           {...register('location')}
         />
       </div>
       <TextAreaField
-        label="Bio"
+        label={t('profile.fields.bio')}
         rows={4}
-        hint="Patients see this on your profile."
+        hint={t('profile.fields.bioHint')}
         error={errors.bio?.message}
         {...register('bio')}
       />
@@ -125,22 +146,23 @@ function DoctorForm({ profile, specialties }) {
         disabled={!isDirty}
         className="self-start"
       >
-        Save changes
+        {t('common.actions.saveChanges')}
       </Button>
     </Panel>
   )
 }
 
 export default function DoctorProfilePage() {
+  const { t } = useTranslation()
   const { data: profile, isLoading, error, refetch } = useGetDoctorProfileQuery()
   const specialtiesQuery = useGetSpecialtiesQuery()
 
   return (
     <>
       <PageHeader
-        eyebrow="Your public page"
-        title="Profile"
-        description="This is what patients see when they choose a doctor."
+        eyebrow={t('profile.doctor.eyebrow')}
+        title={t('profile.doctor.title')}
+        description={t('profile.doctor.description')}
       />
       {isLoading || specialtiesQuery.isLoading ? (
         <PageLoader />
@@ -156,31 +178,33 @@ export default function DoctorProfilePage() {
                   <Avatar person={profile} size="lg" tone="bg-ember-soft text-ember-ink" />
                   <div className="min-w-0">
                     <p className="truncate text-lg font-bold">{doctorName(profile)}</p>
-                    <p className="text-sm text-mist">{profile.specialty?.name}</p>
+                    <p className="text-sm text-mist">{specialtyName(profile.specialty)}</p>
                   </div>
                 </div>
                 <dl className="grid grid-cols-3 gap-3 border-t border-bone/15 pt-4">
                   <div>
-                    <dt className="text-small text-mist">Experience</dt>
-                    <dd className="font-display text-2xl font-bold">{profile.experienceYears} yrs</dd>
+                    <dt className="text-small text-mist">{t('profile.doctor.experience')}</dt>
+                    <dd className="font-display text-2xl font-bold whitespace-nowrap rtl:text-xl">
+                      {t('profile.doctor.years', { count: profile.experienceYears })}
+                    </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-small text-mist">Visit fee</dt>
-                    <dd className="font-display text-2xl font-bold">{profile.fee} EGP</dd>
+                    <dt className="text-small text-mist">{t('profile.doctor.fee')}</dt>
+                    <dd className="font-display text-2xl font-bold whitespace-nowrap rtl:text-xl">
+                      {t('common.price', { amount: formatNumber(profile.fee) })}
+                    </dd>
                   </div>
                 </dl>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-mist">Account status</span>
+                  <span className="text-mist">{t('profile.doctor.status')}</span>
                   {profile.status === 'active' ? (
-                    <Badge className="bg-bone text-ink">Active</Badge>
+                    <Badge className="bg-bone text-ink">{t('common.userStatus.active')}</Badge>
                   ) : (
                     <UserStatusBadge status={profile.status} />
                   )}
                 </div>
                 {profile.status === 'pending' && (
-                  <Alert tone="warning">
-                    An admin is reviewing your profile. Patients can book you once it is approved.
-                  </Alert>
+                  <Alert tone="warning">{t('profile.doctor.reviewing')}</Alert>
                 )}
               </Panel>
               <ChangePasswordCard />

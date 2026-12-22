@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import i18n, { translateServerMessage } from '@/i18n'
 import { selectAccessToken, sessionEnded, sessionStarted } from '@/features/auth/authSlice'
 
 const fetchQuery = fetchBaseQuery({
@@ -64,10 +65,10 @@ export const api = createApi({
   endpoints: () => ({}),
 })
 
-export function errorMessage(error, fallback = 'Something went wrong. Please try again.') {
+export function errorMessage(error, fallback = i18n.t('common.errors.generic')) {
   if (!error) return null
-  if (error.status === 'FETCH_ERROR') return 'Cannot reach the server. Check your connection.'
-  return error.data?.message ?? fallback
+  if (error.status === 'FETCH_ERROR') return i18n.t('common.errors.network')
+  return error.data?.message ? translateServerMessage(error.data.message) : fallback
 }
 
 export function fieldErrors(error) {

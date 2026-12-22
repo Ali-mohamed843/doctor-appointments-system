@@ -46,7 +46,7 @@ export default function Segmented({ options, value, onChange, variant = 'tabs', 
             className={cn(style.item, 'transition-colors duration-250', selected ? style.on : style.off)}
           >
             {option.label}
-            {option.count !== undefined && <span className="ml-1"> · {option.count}</span>}
+            {option.count !== undefined && <span className="ms-1"> · {option.count}</span>}
           </button>
         )
       })}

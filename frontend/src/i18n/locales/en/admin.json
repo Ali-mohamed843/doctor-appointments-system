@@ -1,0 +1,133 @@
+{
+  "eyebrow": "Admin",
+  "stats": {
+    "appointments": "Appointments",
+    "thisMonth": "this month",
+    "patients": "Patients",
+    "registered": "registered",
+    "doctors": "Doctors",
+    "approvedOrBlocked": "approved or blocked",
+    "approval": "Need your approval",
+    "accounts": "doctor accounts"
+  },
+  "breakdown": {
+    "title": "By status",
+    "total": "{{count}} total",
+    "status": "Status",
+    "count": "Count",
+    "share": "Share"
+  },
+  "overview": {
+    "title": "System overview",
+    "upcoming": "Coming up",
+    "allAppointments": "All appointments",
+    "none": "No upcoming appointments.",
+    "with": "with {{doctor}}",
+    "bySpecialty": "Doctors by specialty",
+    "manage": "Manage"
+  },
+  "approvals": {
+    "title": "Waiting for approval",
+    "allUsers": "All users",
+    "joined": "joined {{date}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "{{name}} approved.",
+    "rejected": "{{name}} rejected.",
+    "clear": "Queue is clear. Approved doctors can now take bookings."
+  },
+  "users": {
+    "title": "Users",
+    "description": "Approve new doctors, block accounts and manage doctor profiles.",
+    "needApproval_one": "{{count}} doctor needs approval",
+    "needApproval_other": "{{count}} doctors need approval",
+    "filter": "Filter users",
+    "filters": {
+      "all": "All",
+      "doctor": "Doctors",
+      "patient": "Patients",
+      "pending": "Waiting",
+      "blocked": "Blocked"
+    },
+    "search": "Search users",
+    "placeholder": "Search name or email",
+    "addDoctor": "+ Add doctor",
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "pages": "Users pages",
+    "emptyTitle": "No users here",
+    "emptyText": "Try another filter or search.",
+    "nowActive": "Account is active.",
+    "nowBlocked": "Account blocked.",
+    "deleted": "User deleted.",
+    "deleteTitle": "Delete this user?",
+    "deleteText": "{{name}} ({{email}}) will be removed. This cannot be undone.",
+    "keep": "Keep user",
+    "delete": "Delete user",
+    "block": "Block",
+    "unblock": "Unblock",
+    "editNamed": "Edit {{name}}",
+    "deleteNamed": "Delete {{name}}",
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "unverified": "Email not confirmed"
+  },
+  "doctorForm": {
+    "addTitle": "Add a doctor",
+    "editTitle": "Edit doctor",
+    "description": "They will receive an email to set their password.",
+    "updated": "Doctor updated.",
+    "added": "Doctor added. They will get an email to set a password.",
+    "save": "Save doctor",
+    "add": "Add doctor",
+    "fee": "Fee (EGP)"
+  },
+  "specialties": {
+    "title": "Specialties",
+    "description": "Specialties appear in search filters and on the landing page.",
+    "all": "All specialties",
+    "total": "{{count}} total",
+    "doctors_one": "{{count}} doctor",
+    "doctors_other": "{{count}} doctors",
+    "newName": "New specialty name",
+    "placeholder": "Add a specialty",
+    "add": "Add",
+    "name": "Specialty name",
+    "text": "Description",
+    "textPlaceholder": "Short description",
+    "save": "Save",
+    "cancelEdit": "Cancel editing",
+    "updated": "Specialty updated.",
+    "added": "{{name}} added.",
+    "deleted": "{{name}} deleted.",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}"
+  },
+  "appointments": {
+    "title": "Appointments",
+    "description": "Every booking across all doctors.",
+    "all": "All bookings",
+    "filter": "Filter by status",
+    "any": "All",
+    "when": "When",
+    "reason": "Reason",
+    "empty": "No appointments with this status"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Rules that apply to every booking.",
+    "cancellation": "Cancellation window (hours)",
+    "cancellationHint": "Patients can cancel or reschedule until this many hours before a visit.",
+    "window": "Booking window (days)",
+    "windowHint": "How far ahead patients can book.",
+    "length": "Default visit length for new doctors",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "save": "Save settings",
+    "saved": "Settings saved."
+  }
+}

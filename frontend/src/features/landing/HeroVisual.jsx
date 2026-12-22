@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { joinDetails, specialtyName } from '@/i18n'
 import {
   addDays,
   formatDayNumber,
@@ -10,15 +12,15 @@ import { doctorName, initials } from '@/lib/people'
 import { CheckIcon } from '@/components/ui'
 import { formatFee } from '@/features/doctors/format'
 
-const SAMPLE = {
-  firstName: 'Nour',
-  lastName: 'Hassan',
+const sampleDoctor = (t) => ({
+  firstName: t('landing.sample.firstName'),
+  lastName: t('landing.sample.lastName'),
   specialty: { name: 'Cardiology' },
-  clinicName: 'Cairo Heart Clinic',
+  clinicName: t('landing.sample.clinic'),
   rating: 4.9,
   fee: 450,
   experienceYears: 12,
-}
+})
 
 const SLOTS = [
   ['10:00', 'open'],
@@ -36,18 +38,19 @@ const SLOT_STYLES = {
 }
 
 export default function HeroVisual({ doctor }) {
-  const shown = doctor ?? SAMPLE
+  const { t } = useTranslation()
+  const shown = doctor ?? sampleDoctor(t)
   const day = addDays(parseISODate(today()), 3)
   const month = formatMonthShort(day)
   const dayLabel = `${formatWeekdayShort(day)} ${formatDayNumber(day)} ${month[0]}${month.slice(1).toLowerCase()}`
-  const place = [shown.specialty?.name, shown.clinicName].filter(Boolean).join(' · ')
+  const place = joinDetails([specialtyName(shown.specialty), shown.clinicName])
 
   return (
     <div
       aria-hidden="true"
       className="relative flex min-h-[32.5rem] min-w-0 flex-[1_1_27.5rem] animate-rise flex-col justify-center gap-5 overflow-hidden rounded-hero bg-ink dots px-8 py-10 stagger-2"
     >
-      <div className="absolute -top-30 -right-27.5 size-80 rounded-full bg-ember opacity-90" />
+      <div className="absolute -end-27.5 -top-30 size-80 rounded-full bg-ember opacity-90" />
       <div className="relative flex w-[min(21.25rem,100%)] animate-floaty flex-col gap-3.5 self-start rounded-tile bg-paper p-5 text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)]">
         <div className="flex items-center gap-3.5">
           <span className="flex size-13 items-center justify-center rounded-2xl bg-ember-soft font-display text-[1.1875rem] font-extrabold tracking-normal text-ember-ink">
@@ -73,14 +76,18 @@ export default function HeroVisual({ doctor }) {
           <CheckIcon size={18} strokeWidth={3} />
         </span>
         <div>
-          <p className="font-bold">Visit confirmed</p>
-          <p className="text-sm">{dayLabel} · 11:00 · email sent</p>
+          <p className="font-bold">{t('landing.sample.confirmed')}</p>
+          <p className="text-sm">
+            {dayLabel} · 11:00 · {t('landing.sample.emailSent')}
+          </p>
         </div>
       </div>
       <div className="relative flex flex-wrap gap-2.5 self-start text-sm font-medium text-bone">
-        <span className="rounded-full border border-bone/25 px-3.5 py-2">{formatFee(shown.fee)} / visit</span>
         <span className="rounded-full border border-bone/25 px-3.5 py-2">
-          {shown.experienceYears} yrs experience
+          {t('landing.sample.perVisit', { fee: formatFee(shown.fee) })}
+        </span>
+        <span className="rounded-full border border-bone/25 px-3.5 py-2">
+          {t('landing.sample.experience', { count: shown.experienceYears })}
         </span>
       </div>
     </div>

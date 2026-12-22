@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { specialtyName } from '@/i18n'
 import { SearchIcon } from '@/components/ui'
 
 const FIELD = 'flex flex-col gap-0.5 px-4 py-2.5 text-xs font-semibold tracking-[0.06em] text-muted uppercase'
@@ -7,6 +9,7 @@ const CONTROL =
   'bg-transparent p-0 text-base font-medium tracking-normal text-ink normal-case outline-none placeholder:text-faint'
 
 export default function HeroSearch({ specialties }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [specialty, setSpecialty] = useState('')
   const [name, setName] = useState('')
@@ -26,22 +29,22 @@ export default function HeroSearch({ specialties }) {
       className="flex animate-rise flex-wrap gap-1.5 rounded-tile border border-line bg-paper p-2 shadow-search stagger-3"
     >
       <label className={`${FIELD} flex-[1_1_9.5rem]`}>
-        Specialty
+        {t('landing.search.specialty')}
         <select value={specialty} onChange={(event) => setSpecialty(event.target.value)} className={CONTROL}>
-          <option value="">Any specialty</option>
+          <option value="">{t('landing.search.any')}</option>
           {specialties.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.name}
+              {specialtyName(item)}
             </option>
           ))}
         </select>
       </label>
-      <label className={`${FIELD} flex-[1_1_10.5rem] sm:border-l sm:border-line`}>
-        Doctor name
+      <label className={`${FIELD} flex-[1_1_10.5rem] sm:border-s sm:border-line`}>
+        {t('landing.search.name')}
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="e.g. Hassan"
+          placeholder={t('landing.search.example')}
           className={CONTROL}
         />
       </label>
@@ -50,7 +53,7 @@ export default function HeroSearch({ specialties }) {
         className="flex min-h-14 flex-none nudge items-center gap-2 rounded-[18px] bg-ember px-6.5 text-base font-bold text-ink"
       >
         <SearchIcon size={18} strokeWidth={2.4} />
-        Search
+        {t('landing.search.submit')}
       </button>
     </form>
   )

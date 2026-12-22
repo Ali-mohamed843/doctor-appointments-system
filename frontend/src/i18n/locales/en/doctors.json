@@ -1,0 +1,36 @@
+{
+  "fullyBooked": "Fully booked for 2 weeks",
+  "nextAvailable": "{{day}}, {{time}}",
+  "nextFree": "Next free · {{day}}",
+  "book": "View & book",
+  "count_one": "{{count}} doctor",
+  "count_other": "{{count}} doctors",
+  "title": "Find your doctor",
+  "search": "Search by doctor name",
+  "sort": "Sort",
+  "sorts": {
+    "soonest": "Soonest available",
+    "rating": "Highest rated",
+    "fee": "Lowest fee"
+  },
+  "sortedBy": {
+    "soonest": "sorted by soonest available",
+    "rating": "sorted by highest rated",
+    "fee": "sorted by lowest fee"
+  },
+  "updating": "updating…",
+  "filterSpecialty": "Filter by specialty",
+  "all": "All",
+  "filters": "Filters",
+  "availability": "Availability",
+  "freeToday": "Free today",
+  "freeWeek": "Free this week",
+  "maxFee": "Max fee · {{fee}}",
+  "rating": "Rating",
+  "any": "Any",
+  "loading": "Finding doctors",
+  "pages": "Doctors pages",
+  "emptyTitle": "No doctors match that search",
+  "emptyText": "Try another name, specialty or filter.",
+  "clear": "Clear filters"
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useGetDoctorQuery, useGetDoctorSlotsQuery } from '@/features/doctors/doctorsApi'
 import {
@@ -27,7 +28,10 @@ import SlotGrid from '../components/SlotGrid'
 
 const POLL_MS = 30000
 
-function BookingDone({ doctor, summary, rescheduled, onReset }) {
+function BookingDone({ doctor, booked, rescheduled, onReset }) {
+  const { t } = useTranslation()
+  const summary = t('booking.panel.summary', { day: formatDayMonth(booked.date), time: booked.time })
+
   return (
     <div className="flex flex-col items-start gap-4.5">
       <span className="flex size-18 animate-pop items-center justify-center rounded-full bg-ember">
@@ -53,17 +57,20 @@ function BookingDone({ doctor, summary, rescheduled, onReset }) {
         </svg>
       </span>
       <p className="font-display text-[2.125rem] leading-[1.05] font-bold">
-        {rescheduled ? 'Visit moved.' : 'Request sent.'}
+        {rescheduled ? t('booking.done.moved') : t('booking.done.sent')}
       </p>
       <p className="leading-relaxed text-mist">
-        {summary} with {doctorName(doctor)}. It shows as <b className="text-honey">Pending</b> until the
-        doctor confirms, and a confirmation email is on its way.
+        <Trans
+          i18nKey="booking.done.text"
+          values={{ summary, doctor: doctorName(doctor) }}
+          components={{ b: <b className="text-honey" /> }}
+        />
       </p>
       <Link
         to="/appointments"
         className="flex min-h-13 items-center rounded-control bg-bone px-5.5 font-bold text-ink hover:text-ink"
       >
-        Go to My visits
+        {t('booking.done.visits')}
       </Link>
       {!rescheduled && (
         <button
@@ -71,7 +78,7 @@ function BookingDone({ doctor, summary, rescheduled, onReset }) {
           onClick={onReset}
           className="py-2 text-sm font-semibold text-bone underline underline-offset-4 hover:text-ember"
         >
-          Book another time
+          {t('booking.done.another')}
         </button>
       )}
     </div>
@@ -79,6 +86,7 @@ function BookingDone({ doctor, summary, rescheduled, onReset }) {
 }
 
 export default function BookingPage() {
+  const { t } = useTranslation()
   const { doctorId } = useParams()
   const [searchParams] = useSearchParams()
   const rescheduleId = searchParams.get('reschedule')
@@ -103,7 +111,7 @@ export default function BookingPage() {
   const submitting = bookState.isLoading || rescheduleState.isLoading
   const submitError = bookState.error ?? rescheduleState.error
 
-  if (doctorQuery.isLoading) return <PageLoader label="Loading doctor" />
+  if (doctorQuery.isLoading) return <PageLoader label={t('booking.loadingDoctor')} />
   if (doctorQuery.error) return <LoadError error={doctorQuery.error} />
 
   const doctor = doctorQuery.data
@@ -114,7 +122,10 @@ export default function BookingPage() {
   const activeDay = days.find((day) => day.date === activeDate)
   const slot = activeDay?.slots.find((item) => item.time === pickedTime)
   const hasSlot = Boolean(slot?.available)
-  const summary = hasSlot ? `${formatDayMonth(activeDate)} · ${pickedTime}` : 'Choose a time'
+  const summary = hasSlot
+    ? t('booking.panel.summary', { day: formatDayMonth(activeDate), time: pickedTime })
+    : t('booking.panel.choose')
+  const visitLength = t('booking.visitLength', { count: doctor.slotMinutes })
   const workingDays = summarizeWorkingDays(doctor.workingDays)
 
   const nextWeek = toISODate(addDays(parseISODate(weekStart), 7))
@@ -141,7 +152,7 @@ export default function BookingPage() {
       notify(errorMessage(result.error), 'error')
       return
     }
-    setDone({ summary })
+    setDone({ date: activeDate, time: pickedTime })
   }
 
   const reset = () => {
@@ -158,7 +169,7 @@ export default function BookingPage() {
         className="flex items-center gap-1.5 self-start text-[0.9375rem] font-semibold text-stone"
       >
         <ArrowLeftIcon size={16} />
-        {rescheduleId ? 'My visits' : 'All doctors'}
+        {rescheduleId ? t('common.nav.visits') : t('booking.allDoctors')}
       </Link>
 
       <DoctorProfileCard doctor={doctor} />
@@ -171,32 +182,31 @@ export default function BookingPage() {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="pick-time" className="font-display text-[1.875rem] font-bold tracking-[-0.02em]">
-                {rescheduleId ? 'Pick a new time' : 'Pick a time'}
+                {rescheduleId ? t('booking.pickNewTime') : t('booking.pickTime')}
               </h2>
               <span className="flex items-center gap-2 text-sm text-muted">
                 <span className="size-2 animate-live rounded-full bg-ember" />
-                {doctor.slotMinutes}-min visits · {formatMonthYear(activeDate ?? weekStart)}
+                {visitLength} · {formatMonthYear(activeDate ?? weekStart)}
               </span>
             </div>
 
             {original && (
               <Alert tone="warning">
-                Currently booked for {formatDayMonth(original.date)} at {original.startTime}. Your old time is
-                released when you confirm.
+                {t('booking.current', { day: formatDayMonth(original.date), time: original.startTime })}
               </Alert>
             )}
 
             <div className="flex items-center justify-between gap-2">
               <Button variant="outline" size="sm" disabled={!canGoBack} onClick={() => moveWeek(-7)}>
-                ← Earlier
+                {t('booking.earlier')}
               </Button>
               <Button variant="outline" size="sm" disabled={!canGoForward} onClick={() => moveWeek(7)}>
-                Later →
+                {t('booking.later')}
               </Button>
             </div>
 
             {slotsQuery.isLoading ? (
-              <PageLoader label="Checking open slots" />
+              <PageLoader label={t('booking.checking')} />
             ) : slotsQuery.error ? (
               <LoadError error={slotsQuery.error} onRetry={slotsQuery.refetch} />
             ) : (
@@ -218,31 +228,35 @@ export default function BookingPage() {
                   />
                 ) : (
                   <p className="rounded-[18px] border border-dashed border-mist px-4 py-6 text-center text-sm text-stone">
-                    No open days this week. Try the next week.
+                    {t('booking.closedWeek')}
                   </p>
                 )}
               </>
             )}
-            <p className="text-sm text-muted">
-              Struck-through times are already booked. Times update live while this page is open.
-            </p>
+            <p className="text-sm text-muted">{t('booking.note')}</p>
           </section>
 
           <section className="flex flex-col gap-4">
-            <h2 className="font-display text-[1.875rem] font-bold tracking-[-0.02em]">About</h2>
-            <p className="max-w-[42.5rem] text-[1.0625rem] leading-[1.7] text-stone">
-              {doctor.bio || `${doctorName(doctor)} has not added a bio yet.`}
+            <h2 className="font-display text-[1.875rem] font-bold tracking-[-0.02em]">
+              {t('booking.about')}
+            </h2>
+            <p dir="auto" className="max-w-[42.5rem] text-[1.0625rem] leading-[1.7] text-stone">
+              {doctor.bio || t('booking.noBio', { doctor: doctorName(doctor) })}
             </p>
             <div className="flex flex-wrap gap-2 text-sm">
               {[
-                'Approved by CareSlot',
-                workingDays && `${workingDays} · ${doctor.slotMinutes}-min visits`,
+                t('booking.approved'),
+                workingDays && `${workingDays} · ${visitLength}`,
                 doctor.location,
                 doctor.phone,
               ]
                 .filter(Boolean)
                 .map((item) => (
-                  <span key={item} className="rounded-full border border-line px-3.5 py-2">
+                  <span
+                    key={item}
+                    dir={item === doctor.phone ? 'ltr' : undefined}
+                    className="rounded-full border border-line px-3.5 py-2"
+                  >
                     {item}
                   </span>
                 ))}
@@ -251,35 +265,30 @@ export default function BookingPage() {
         </div>
 
         <aside
-          aria-label="Your booking"
+          aria-label={t('booking.panel.label')}
           className="flex max-w-full flex-[1_1_21.25rem] flex-col gap-5 rounded-[32px] bg-ink p-7 text-bone lg:sticky lg:top-24"
         >
           {done ? (
-            <BookingDone
-              doctor={doctor}
-              summary={done.summary}
-              rescheduled={Boolean(rescheduleId)}
-              onReset={reset}
-            />
+            <BookingDone doctor={doctor} booked={done} rescheduled={Boolean(rescheduleId)} onReset={reset} />
           ) : (
             <>
               <span className="text-small font-bold tracking-[0.08em] text-ember uppercase">
-                {rescheduleId ? 'Your new time' : 'Your booking'}
+                {rescheduleId ? t('booking.panel.newTime') : t('booking.panel.label')}
               </span>
               <p className="font-display text-[2.125rem] leading-[1.05] font-bold tracking-[-0.02em]">
                 {summary}
               </p>
               <div className="flex justify-between border-y border-bone/20 py-3.5 text-[0.9375rem]">
-                <span className="text-mist">Pay at the clinic</span>
+                <span className="text-mist">{t('booking.panel.pay')}</span>
                 <b>{formatFee(doctor.fee)}</b>
               </div>
               {!rescheduleId && (
                 <label className="flex flex-col gap-2 text-sm font-semibold">
-                  Reason for visit (optional)
+                  {t('booking.panel.reason')}
                   <textarea
                     rows={3}
                     maxLength={500}
-                    placeholder="e.g. Follow-up on blood pressure"
+                    placeholder={t('booking.panel.reasonExample')}
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
                     className="resize-y rounded-2xl border border-bone/25 bg-bone/6 px-3.5 py-3 text-[0.9375rem] font-normal text-bone outline-none placeholder:text-faint focus:border-ember"
@@ -297,12 +306,12 @@ export default function BookingPage() {
                 onClick={confirm}
                 className="disabled:bg-bone/15 disabled:text-mist"
               >
-                {rescheduleId ? 'Confirm new time' : 'Request this visit'}
+                {rescheduleId ? t('booking.panel.confirm') : t('booking.panel.request')}
               </Button>
               <p className="text-small leading-normal text-mist">
                 {rescheduleId
-                  ? 'Your old time is released the moment you confirm.'
-                  : `You'll get an email once ${doctorName(doctor)} confirms. You can cancel or move it from My visits.`}
+                  ? t('booking.panel.moveNote')
+                  : t('booking.panel.requestNote', { doctor: doctorName(doctor) })}
               </p>
             </>
           )}

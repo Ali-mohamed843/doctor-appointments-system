@@ -33,16 +33,16 @@ describe('registerSchema', () => {
 
   test('explains what a weak password is missing', () => {
     const noUpper = registerSchema.safeParse({ ...patient, password: 'weakpass1' })
-    expect(messages(noUpper).password).toBe('Add an uppercase letter')
+    expect(messages(noUpper).password).toBe('validation.passwordUpper')
     const short = registerSchema.safeParse({ ...patient, password: 'Ab1' })
-    expect(messages(short).password).toBe('Use at least 8 characters')
+    expect(messages(short).password).toBe('validation.passwordLength')
   })
 
   test('doctors must give a specialty and license number', () => {
     const result = registerSchema.safeParse({ ...patient, role: 'doctor' })
     expect(messages(result)).toMatchObject({
-      specialtyId: 'Choose a specialty',
-      licenseNumber: 'License number is required',
+      specialtyId: 'validation.specialty',
+      licenseNumber: 'validation.license',
     })
   })
 
@@ -54,7 +54,7 @@ describe('registerSchema', () => {
 describe('password confirmation', () => {
   test('reset needs matching passwords', () => {
     const result = resetPasswordSchema.safeParse({ password: 'Strong#Pass1', confirmPassword: 'Other#Pass1' })
-    expect(messages(result).confirmPassword).toBe('Passwords do not match')
+    expect(messages(result).confirmPassword).toBe('validation.passwordMatch')
   })
 
   test('change password accepts a matching strong password', () => {

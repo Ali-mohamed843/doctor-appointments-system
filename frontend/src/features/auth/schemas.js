@@ -1,48 +1,44 @@
 import { z } from 'zod'
 
 export const PASSWORD_RULES = [
-  { label: '8+ characters', test: (value) => value.length >= 8 },
-  { label: 'Uppercase', test: (value) => /[A-Z]/.test(value) },
-  { label: 'Number', test: (value) => /\d/.test(value) },
-  { label: 'Symbol', test: (value) => /[^A-Za-z0-9]/.test(value) },
+  { label: 'auth.rules.length', test: (value) => value.length >= 8 },
+  { label: 'auth.rules.upper', test: (value) => /[A-Z]/.test(value) },
+  { label: 'auth.rules.number', test: (value) => /\d/.test(value) },
+  { label: 'auth.rules.symbol', test: (value) => /[^A-Za-z0-9]/.test(value) },
 ]
 
-export const emailField = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email('Enter a valid email, like name@example.com'))
+export const emailField = z.string().trim().toLowerCase().pipe(z.email('validation.email'))
 
 export const passwordField = z
   .string()
-  .min(8, 'Use at least 8 characters')
-  .regex(/[A-Z]/, 'Add an uppercase letter')
-  .regex(/\d/, 'Add a number')
+  .min(8, 'validation.passwordLength')
+  .regex(/[A-Z]/, 'validation.passwordUpper')
+  .regex(/\d/, 'validation.passwordNumber')
 
 const requiredText = (message) => z.string().trim().min(1, message)
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, 'Enter your password'),
+  password: z.string().min(1, 'validation.passwordRequired'),
 })
 
 export const registerSchema = z
   .object({
     role: z.enum(['patient', 'doctor']),
-    firstName: requiredText('First name is required').max(50),
-    lastName: requiredText('Last name is required').max(50),
+    firstName: requiredText('validation.firstName').max(50, 'validation.tooLong'),
+    lastName: requiredText('validation.lastName').max(50, 'validation.tooLong'),
     email: emailField,
     password: passwordField,
     specialtyId: z.string().optional(),
-    licenseNumber: z.string().trim().max(30).optional(),
+    licenseNumber: z.string().trim().max(30, 'validation.tooLong').optional(),
   })
   .superRefine((data, context) => {
     if (data.role !== 'doctor') return
     if (!data.specialtyId) {
-      context.addIssue({ code: 'custom', path: ['specialtyId'], message: 'Choose a specialty' })
+      context.addIssue({ code: 'custom', path: ['specialtyId'], message: 'validation.specialty' })
     }
     if (!data.licenseNumber) {
-      context.addIssue({ code: 'custom', path: ['licenseNumber'], message: 'License number is required' })
+      context.addIssue({ code: 'custom', path: ['licenseNumber'], message: 'validation.license' })
     }
   })
 
@@ -55,16 +51,16 @@ export const resetPasswordSchema = z
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Passwords do not match',
+    message: 'validation.passwordMatch',
   })
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Enter your current password'),
+    currentPassword: z.string().min(1, 'validation.currentPassword'),
     newPassword: passwordField,
     confirmPassword: z.string(),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Passwords do not match',
+    message: 'validation.passwordMatch',
   })

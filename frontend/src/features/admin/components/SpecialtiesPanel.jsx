@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useCreateSpecialtyMutation,
   useDeleteSpecialtyMutation,
   useGetSpecialtiesQuery,
   useUpdateSpecialtyMutation,
 } from '@/features/specialties/specialtiesApi'
+import { specialtyDescription, specialtyName } from '@/i18n'
 import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { useToast } from '@/lib/toast'
@@ -41,6 +43,8 @@ function IconButton({ label, tone = 'plain', onClick, disabled, children }) {
 }
 
 function SpecialtyRow({ specialty, showDescription }) {
+  const { t } = useTranslation()
+  const label = specialtyName(specialty)
   const notify = useToast()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(specialty.name)
@@ -55,13 +59,13 @@ function SpecialtyRow({ specialty, showDescription }) {
       return
     }
     setEditing(false)
-    notify('Specialty updated.')
+    notify(t('admin.specialties.updated'))
   }
 
   const destroy = async () => {
     const result = await remove(specialty.id)
     notify(
-      result.error ? errorMessage(result.error) : `${specialty.name} deleted.`,
+      result.error ? errorMessage(result.error) : t('admin.specialties.deleted', { name: label }),
       result.error ? 'error' : 'success',
     )
   }
@@ -71,7 +75,7 @@ function SpecialtyRow({ specialty, showDescription }) {
       <div className="flex flex-col gap-2 rounded-[18px] bg-bone p-2.5">
         <div className="flex items-center gap-2">
           <label className="flex flex-1">
-            <span className="sr-only">Specialty name</span>
+            <span className="sr-only">{t('admin.specialties.name')}</span>
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
@@ -79,20 +83,24 @@ function SpecialtyRow({ specialty, showDescription }) {
               autoFocus
             />
           </label>
-          <IconButton label="Save" onClick={save} disabled={saving || name.trim().length < 2}>
+          <IconButton
+            label={t('admin.specialties.save')}
+            onClick={save}
+            disabled={saving || name.trim().length < 2}
+          >
             <CheckIcon size={16} strokeWidth={2.6} />
           </IconButton>
-          <IconButton label="Cancel editing" onClick={() => setEditing(false)}>
+          <IconButton label={t('admin.specialties.cancelEdit')} onClick={() => setEditing(false)}>
             <CloseIcon size={16} />
           </IconButton>
         </div>
         {showDescription && (
           <label className="flex">
-            <span className="sr-only">Description</span>
+            <span className="sr-only">{t('admin.specialties.text')}</span>
             <input
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Short description"
+              placeholder={t('admin.specialties.textPlaceholder')}
               className={INPUT}
             />
           </label>
@@ -104,18 +112,23 @@ function SpecialtyRow({ specialty, showDescription }) {
   return (
     <div className="flex items-center gap-3 border-t border-sand px-1 py-3">
       <div className="min-w-0 flex-1">
-        <p className="font-display text-xl font-bold">{specialty.name}</p>
+        <p className="font-display text-xl font-bold">{label}</p>
         {showDescription && specialty.description && (
-          <p className="text-sm text-stone">{specialty.description}</p>
+          <p className="text-sm text-stone">{specialtyDescription(specialty)}</p>
         )}
       </div>
       <span className="rounded-full border border-line px-3 py-1 text-small whitespace-nowrap text-stone">
-        {specialty.doctorCount} {specialty.doctorCount === 1 ? 'doctor' : 'doctors'}
+        {t('admin.specialties.doctors', { count: specialty.doctorCount })}
       </span>
-      <IconButton label={`Edit ${specialty.name}`} onClick={() => setEditing(true)}>
+      <IconButton label={t('admin.specialties.edit', { name: label })} onClick={() => setEditing(true)}>
         <EditIcon size={16} />
       </IconButton>
-      <IconButton label={`Delete ${specialty.name}`} tone="danger" onClick={destroy} disabled={removing}>
+      <IconButton
+        label={t('admin.specialties.delete', { name: label })}
+        tone="danger"
+        onClick={destroy}
+        disabled={removing}
+      >
         <TrashIcon size={16} />
       </IconButton>
     </div>
@@ -123,6 +136,7 @@ function SpecialtyRow({ specialty, showDescription }) {
 }
 
 export default function SpecialtiesPanel({ showDescription = false, className }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const [draft, setDraft] = useState('')
   const { data: specialties = [], isLoading, error, refetch } = useGetSpecialtiesQuery()
@@ -138,27 +152,29 @@ export default function SpecialtiesPanel({ showDescription = false, className })
       return
     }
     setDraft('')
-    notify(`${name} added.`)
+    notify(t('admin.specialties.added', { name }))
   }
 
   return (
     <Panel id="specialties" className={cn('flex min-w-0 flex-col gap-3 p-6', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold">All specialties</h2>
-        <span className="text-small text-muted">{specialties.length} total</span>
+        <h2 className="text-xl font-bold">{t('admin.specialties.all')}</h2>
+        <span className="text-small text-muted">
+          {t('admin.specialties.total', { count: specialties.length })}
+        </span>
       </div>
       <form onSubmit={add} className="mb-2 flex gap-2">
         <label className="flex flex-1">
-          <span className="sr-only">New specialty name</span>
+          <span className="sr-only">{t('admin.specialties.newName')}</span>
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="Add a specialty"
+            placeholder={t('admin.specialties.placeholder')}
             className={INPUT}
           />
         </label>
         <Button type="submit" loading={creating} disabled={draft.trim().length < 2}>
-          Add
+          {t('admin.specialties.add')}
         </Button>
       </form>
       {isLoading ? (

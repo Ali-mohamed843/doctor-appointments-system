@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { errorMessage } from '@/lib/api'
@@ -13,6 +14,7 @@ import ProfileShell from '../components/ProfileShell'
 import SectionTitle from '../components/SectionTitle'
 
 function PatientForm({ profile }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const [save, { isLoading, error }] = useUpdatePatientProfileMutation()
   const {
@@ -39,31 +41,37 @@ function PatientForm({ profile }) {
       return
     }
     reset(values)
-    notify('Profile saved.')
+    notify(t('profile.saved'))
   }
 
   return (
     <Panel as="form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5 p-7">
-      <SectionTitle title="Personal details" description="Doctors see these when you book a visit." />
+      <SectionTitle title={t('profile.patient.section')} description={t('profile.patient.sectionHint')} />
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
       <div className="grid gap-3.5 sm:grid-cols-2">
         <TextField
-          label="First name"
+          label={t('auth.fields.firstName')}
           autoComplete="given-name"
           error={errors.firstName?.message}
           {...register('firstName')}
         />
         <TextField
-          label="Last name"
+          label={t('auth.fields.lastName')}
           autoComplete="family-name"
           error={errors.lastName?.message}
           {...register('lastName')}
         />
       </div>
       <div className="grid gap-3.5 sm:grid-cols-2">
-        <TextField label="Email" value={profile.email} disabled hint="Contact support to change your email" />
         <TextField
-          label="Phone"
+          label={t('auth.fields.email')}
+          type="email"
+          value={profile.email}
+          disabled
+          hint={t('profile.fields.emailHint')}
+        />
+        <TextField
+          label={t('profile.fields.phone')}
           type="tel"
           autoComplete="tel"
           optional
@@ -73,16 +81,21 @@ function PatientForm({ profile }) {
       </div>
       <div className="grid gap-3.5 sm:grid-cols-2">
         <TextField
-          label="Date of birth"
+          label={t('profile.fields.birth')}
           type="date"
           optional
           error={errors.dateOfBirth?.message}
           {...register('dateOfBirth')}
         />
-        <SelectField label="Gender" optional error={errors.gender?.message} {...register('gender')}>
-          <option value="">Prefer not to say</option>
-          <option value="female">Female</option>
-          <option value="male">Male</option>
+        <SelectField
+          label={t('profile.fields.gender')}
+          optional
+          error={errors.gender?.message}
+          {...register('gender')}
+        >
+          <option value="">{t('profile.fields.genderNone')}</option>
+          <option value="female">{t('profile.fields.female')}</option>
+          <option value="male">{t('profile.fields.male')}</option>
         </SelectField>
       </div>
       <Button
@@ -93,23 +106,25 @@ function PatientForm({ profile }) {
         disabled={!isDirty}
         className="self-start"
       >
-        Save changes
+        {t('common.actions.saveChanges')}
       </Button>
     </Panel>
   )
 }
 
 export default function PatientProfilePage() {
+  const { t } = useTranslation()
   const { data: profile, isLoading, error, refetch } = useGetPatientProfileQuery()
 
   return (
     <div className="mx-auto flex w-full max-w-[77.5rem] flex-col gap-10 px-6 pt-14 pb-24">
       <div className="flex flex-col gap-3">
         <h1 className="animate-rise font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extrabold tracking-[-0.045em]">
-          Your profile<span className="text-ember">.</span>
+          {t('profile.patient.title')}
+          <span className="text-ember">.</span>
         </h1>
         <p className="max-w-xl animate-rise text-[1.0625rem] text-stone stagger-1">
-          Keep your details up to date so doctors can reach you.
+          {t('profile.patient.description')}
         </p>
       </div>
       {isLoading ? (
@@ -126,7 +141,7 @@ export default function PatientProfilePage() {
                 <div className="min-w-0">
                   <p className="truncate text-lg font-bold">{fullName(profile)}</p>
                   <p className="text-sm text-mist">
-                    Patient since {formatShortDate(new Date(profile.createdAt))}
+                    {t('profile.patient.since', { date: formatShortDate(new Date(profile.createdAt)) })}
                   </p>
                 </div>
               </Panel>

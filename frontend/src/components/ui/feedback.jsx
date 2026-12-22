@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/api'
 import Button from './Button'
@@ -28,23 +29,28 @@ export function Alert({ tone = 'info', children, className }) {
   )
 }
 
-export function PageLoader({ label = 'Loading' }) {
+export function PageLoader({ label }) {
+  const { t } = useTranslation()
+  const text = label ?? t('common.status.loading')
+
   return (
     <div className="flex min-h-48 items-center justify-center gap-3 text-muted">
-      <Spinner size={28} label={label} className="text-ink" />
-      <span className="text-[0.9375rem] font-semibold">{label}…</span>
+      <Spinner size={28} label={text} className="text-ink" />
+      <span className="text-[0.9375rem] font-semibold">{text}…</span>
     </div>
   )
 }
 
 export function LoadError({ error, onRetry }) {
+  const { t } = useTranslation()
+
   return (
     <div className="flex flex-col items-center gap-4 rounded-panel border border-rose-200 bg-rose-50 p-8 text-center text-rose-800">
       <AlertIcon size={28} />
-      <p className="font-semibold">{errorMessage(error, 'We could not load this right now.')}</p>
+      <p className="font-semibold">{errorMessage(error, t('common.errors.load'))}</p>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
-          Try again
+          {t('common.actions.tryAgain')}
         </Button>
       )}
     </div>

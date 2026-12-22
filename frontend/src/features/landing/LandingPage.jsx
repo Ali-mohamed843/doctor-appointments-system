@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router'
 import { selectCurrentUser } from '@/features/auth/authSlice'
@@ -7,6 +8,7 @@ import { useGetSpecialtiesQuery } from '@/features/specialties/specialtiesApi'
 import { useGetDoctorsQuery } from '@/features/doctors/doctorsApi'
 import { useGetSettingsQuery } from '@/features/profile/profileApi'
 import { formatFee, formatNextAvailable } from '@/features/doctors/format'
+import { joinDetails, specialtyDescription, specialtyName } from '@/i18n'
 import { doctorName, initials } from '@/lib/people'
 import HeroSearch from './HeroSearch'
 import HeroVisual from './HeroVisual'
@@ -25,18 +27,15 @@ const TOP_RATED = { sort: 'rating', pageSize: 3 }
 const AVATAR_TINTS = ['bg-honey', 'bg-ember-soft', 'bg-clay']
 
 const STEPS = [
-  ['01', 'Find your doctor', 'Filter by specialty or name and compare real profiles side by side.'],
-  ['02', 'Pick an open slot', 'Only truly free times are shown. A slot locks the moment someone books it.'],
-  ['03', 'Get it confirmed', 'Your doctor approves the request and the details arrive by email right away.'],
+  ['01', 'find'],
+  ['02', 'pick'],
+  ['03', 'confirm'],
 ]
 
 const HEADING = 'font-display text-[clamp(2.25rem,4.5vw,3.5rem)] leading-none font-bold'
 
-function countLabel(count) {
-  return `${count} ${count === 1 ? 'doctor' : 'doctors'}`
-}
-
 export default function LandingPage() {
+  const { t } = useTranslation()
   const { hash } = useLocation()
   const user = useSelector(selectCurrentUser)
   const { data: specialties = [] } = useGetSpecialtiesQuery()
@@ -53,15 +52,9 @@ export default function LandingPage() {
   }, [hash])
 
   const faqs = [
-    [
-      'Can I cancel or reschedule?',
-      `Yes — from My visits, up to ${cancelHours} hours before the appointment. After that, contact the clinic.`,
-    ],
-    ['How far ahead can I book?', `Up to ${bookingDays} days ahead, in the slots each doctor has opened.`],
-    [
-      'Are the doctors verified?',
-      'Every doctor account is reviewed and approved by an admin before it can take bookings.',
-    ],
+    [t('landing.faq.cancelQuestion'), t('landing.faq.cancelAnswer', { count: cancelHours })],
+    [t('landing.faq.aheadQuestion'), t('landing.faq.aheadAnswer', { count: bookingDays })],
+    [t('landing.faq.verifiedQuestion'), t('landing.faq.verifiedAnswer')],
   ]
 
   return (
@@ -69,17 +62,19 @@ export default function LandingPage() {
       <section className="mx-auto flex max-w-[77.5rem] flex-wrap items-center gap-14 px-6 pt-18 pb-22">
         <div className="flex min-w-0 flex-[1_1_32.5rem] flex-col gap-7">
           <h1 className="animate-rise font-display text-[clamp(3rem,7vw,5.75rem)] leading-[0.95] font-extrabold tracking-[-0.045em] stagger-1">
-            Care that fits <span className="font-medium text-ember-deep italic">your</span> calendar.
+            <Trans
+              i18nKey="landing.hero.title"
+              components={{ em: <span className="font-medium text-ember-deep italic rtl:not-italic" /> }}
+            />
           </h1>
           <p className="max-w-[32.5rem] animate-rise text-[1.1875rem] leading-relaxed text-stone stagger-2">
-            Find a trusted specialist, see the times they are really free, and book in under a minute. The
-            confirmation lands in your inbox.
+            {t('landing.hero.description')}
           </p>
           <HeroSearch specialties={specialties} />
           <div className="flex animate-rise flex-wrap gap-x-7 gap-y-2.5 text-sm font-semibold text-stone stagger-4">
-            <span>✓ Admin-verified doctors</span>
-            <span>✓ Email confirmation</span>
-            <span>✓ Free cancel up to {cancelHours} h before</span>
+            <span>✓ {t('landing.hero.verified')}</span>
+            <span>✓ {t('landing.hero.email')}</span>
+            <span>✓ {t('landing.hero.cancel', { count: cancelHours })}</span>
           </div>
         </div>
         <HeroVisual doctor={topRated[0]} />
@@ -87,9 +82,9 @@ export default function LandingPage() {
 
       <section id="specialties" className="mx-auto max-w-[77.5rem] scroll-mt-24 px-6 pt-8 pb-10">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className={`${HEADING} max-w-[40rem]`}>Pick a specialty. We&apos;ll show who&apos;s free.</h2>
+          <h2 className={`${HEADING} max-w-[40rem]`}>{t('landing.specialties.title')}</h2>
           <Link to="/doctors" className="font-semibold">
-            All {specialties.length} specialties →
+            {t('landing.specialties.all', { count: specialties.length })}
           </Link>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-4">
@@ -101,15 +96,15 @@ export default function LandingPage() {
             >
               <span className="flex justify-between text-sm font-semibold">
                 <span>{String(index + 1).padStart(2, '0')}</span>
-                <span>{countLabel(specialty.doctorCount ?? 0)}</span>
+                <span>{t('landing.specialties.doctors', { count: specialty.doctorCount ?? 0 })}</span>
               </span>
               <span>
                 <span className="block font-display text-[1.875rem] font-bold tracking-[-0.02em]">
-                  {specialty.name}
+                  {specialtyName(specialty)}
                 </span>
                 {specialty.description && (
                   <span className="mt-1 line-clamp-2 block text-[0.9375rem] opacity-80">
-                    {specialty.description}
+                    {specialtyDescription(specialty)}
                   </span>
                 )}
               </span>
@@ -119,17 +114,17 @@ export default function LandingPage() {
       </section>
 
       <section id="how" className="mx-auto max-w-[77.5rem] scroll-mt-24 px-6 py-20">
-        <h2 className={`${HEADING} mb-12`}>Three steps. No phone calls.</h2>
+        <h2 className={`${HEADING} mb-12`}>{t('landing.steps.title')}</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(17.5rem,1fr))] gap-10">
-          {STEPS.map(([number, title, text], index) => (
+          {STEPS.map(([number, step], index) => (
             <div key={number} className="flex flex-col gap-4">
               <div
-                className="h-[3px] origin-left animate-grow-x bg-ink"
+                className="h-[3px] origin-left animate-grow-x bg-ink rtl:origin-right"
                 style={{ animationDelay: `${index * 0.25}s` }}
               />
               <span className="font-display text-7xl leading-none font-extrabold text-ember">{number}</span>
-              <h3 className="text-[1.375rem] font-bold">{title}</h3>
-              <p className="leading-relaxed text-stone">{text}</p>
+              <h3 className="text-[1.375rem] font-bold">{t(`landing.steps.${step}.title`)}</h3>
+              <p className="leading-relaxed text-stone">{t(`landing.steps.${step}.text`)}</p>
             </div>
           ))}
         </div>
@@ -138,9 +133,9 @@ export default function LandingPage() {
       {topRated.length > 0 && (
         <section className="mx-auto max-w-[77.5rem] px-6 pt-10 pb-24">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className={HEADING}>Top rated right now</h2>
+            <h2 className={HEADING}>{t('landing.top.title')}</h2>
             <Link to="/doctors" className="font-semibold">
-              See every doctor →
+              {t('landing.top.all')}
             </Link>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(18.75rem,1fr))] gap-5">
@@ -158,19 +153,26 @@ export default function LandingPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-lg font-bold">{doctorName(doctor)}</span>
-                    <span className="block text-sm text-muted">{doctor.specialty?.name}</span>
+                    <span className="block text-sm text-muted">{specialtyName(doctor.specialty)}</span>
                   </span>
                   <span className="font-bold">★ {doctor.rating.toFixed(1)}</span>
                 </span>
                 {(doctor.clinicName || doctor.location) && (
                   <span className="text-sm text-stone">
-                    {[doctor.clinicName, doctor.location].filter(Boolean).join(' · ')}
+                    {joinDetails([doctor.clinicName, doctor.location])}
                   </span>
                 )}
                 <span className="mt-auto flex items-center justify-between gap-3 border-t border-dashed border-line pt-4">
                   <span className="text-sm">
-                    <b>{formatNextAvailable(doctor.nextAvailable)}</b>
-                    {doctor.nextAvailable && ' next free'}
+                    {doctor.nextAvailable ? (
+                      <Trans
+                        i18nKey="landing.top.nextFree"
+                        values={{ when: formatNextAvailable(doctor.nextAvailable) }}
+                        components={{ b: <b /> }}
+                      />
+                    ) : (
+                      <b>{formatNextAvailable(null)}</b>
+                    )}
                   </span>
                   <span className="rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-bone">
                     {formatFee(doctor.fee)}
@@ -185,27 +187,28 @@ export default function LandingPage() {
       <section id="for-doctors" className="scroll-mt-16 bg-ink dots text-bone">
         <div className="mx-auto flex max-w-[77.5rem] flex-wrap items-center gap-14 px-6 py-26">
           <div className="flex flex-[1_1_26.25rem] flex-col gap-6">
-            <span className="text-sm font-semibold tracking-[0.08em] text-ember uppercase">For doctors</span>
+            <span className="text-sm font-semibold tracking-[0.08em] text-ember uppercase">
+              {t('landing.doctors.eyebrow')}
+            </span>
             <h2 className="font-display text-[clamp(2.5rem,5vw,4rem)] leading-[0.98] font-bold tracking-[-0.04em]">
-              Run your practice, not your phone.
+              {t('landing.doctors.title')}
             </h2>
             <p className="max-w-[30rem] text-lg leading-relaxed text-mist">
-              Set weekly hours and time off, approve requests in one tap, and keep a short note on every
-              visit. Your own workspace, built for the clinic day.
+              {t('landing.doctors.description')}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 to={doctorCta}
                 className="nudge rounded-full bg-ember px-6 py-4 font-bold text-ink hover:text-ink"
               >
-                {user ? 'Open my workspace' : 'Join as a doctor'}
+                {user ? t('landing.doctors.open') : t('landing.doctors.join')}
               </Link>
               {!user && (
                 <Link
                   to="/login"
                   className="rounded-full border border-bone/30 px-6 py-4 font-semibold text-bone hover:text-bone"
                 >
-                  Doctor sign in
+                  {t('landing.doctors.signIn')}
                 </Link>
               )}
             </div>
@@ -215,30 +218,30 @@ export default function LandingPage() {
             className="flex min-w-0 flex-[1_1_30rem] lift flex-col gap-3 rounded-[28px] bg-bone p-6 text-ink"
           >
             <div className="flex items-center justify-between gap-3">
-              <b className="text-lg">Today · 5 visits</b>
+              <b className="text-lg">{t('landing.doctors.today')}</b>
               <span className="rounded-full bg-honey px-3 py-1.5 text-small font-semibold text-honey-ink">
-                2 requests waiting
+                {t('landing.doctors.waiting')}
               </span>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-paper p-3">
               <b className="w-14">09:00</b>
-              <span className="flex-1">Blood pressure review</span>
+              <span className="flex-1">{t('landing.doctors.review')}</span>
               <span className="rounded-full bg-ink px-2.5 py-1 text-small font-semibold text-bone">
-                Completed
+                {t('common.appointmentStatus.completed.label')}
               </span>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-ember p-3">
               <b className="w-14">11:00</b>
-              <span className="flex-1 font-semibold">ECG follow-up · now</span>
+              <span className="flex-1 font-semibold">{t('landing.doctors.ecg')}</span>
               <span className="rounded-full bg-ink px-2.5 py-1 text-small font-semibold text-bone">
-                In visit
+                {t('landing.doctors.inVisit')}
               </span>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-paper p-3">
               <b className="w-14">14:30</b>
-              <span className="flex-1">First visit</span>
+              <span className="flex-1">{t('landing.doctors.first')}</span>
               <span className="rounded-full bg-ember-soft px-2.5 py-1 text-small font-semibold text-ember-ink">
-                Confirmed
+                {t('common.appointmentStatus.confirmed.label')}
               </span>
             </div>
           </div>
@@ -246,7 +249,7 @@ export default function LandingPage() {
       </section>
 
       <section className="mx-auto flex max-w-[77.5rem] flex-wrap gap-12 px-6 py-24">
-        <h2 className={`${HEADING} flex-[1_1_20rem]`}>Good to know</h2>
+        <h2 className={`${HEADING} flex-[1_1_20rem]`}>{t('landing.faq.title')}</h2>
         <div className="flex flex-[2_1_35rem] flex-col">
           {faqs.map(([question, answer], index) => (
             <details

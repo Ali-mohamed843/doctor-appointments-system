@@ -1,0 +1,79 @@
+{
+  "search": {
+    "specialty": "Specialty",
+    "any": "Any specialty",
+    "name": "Doctor name",
+    "example": "e.g. Hassan",
+    "submit": "Search"
+  },
+  "hero": {
+    "title": "Care that fits <em>your</em> calendar.",
+    "description": "Find a trusted specialist, see the times they are really free, and book in under a minute. The confirmation lands in your inbox.",
+    "verified": "Admin-verified doctors",
+    "email": "Email confirmation",
+    "cancel_one": "Free cancel up to {{count}} h before",
+    "cancel_other": "Free cancel up to {{count}} h before"
+  },
+  "sample": {
+    "firstName": "Nour",
+    "lastName": "Hassan",
+    "clinic": "Cairo Heart Clinic",
+    "confirmed": "Visit confirmed",
+    "emailSent": "email sent",
+    "perVisit": "{{fee}} / visit",
+    "experience_one": "{{count}} yr experience",
+    "experience_other": "{{count}} yrs experience"
+  },
+  "specialties": {
+    "title": "Pick a specialty. We'll show who's free.",
+    "all_one": "All {{count}} specialties →",
+    "all_other": "All {{count}} specialties →",
+    "doctors_one": "{{count}} doctor",
+    "doctors_other": "{{count}} doctors"
+  },
+  "steps": {
+    "title": "Three steps. No phone calls.",
+    "find": {
+      "title": "Find your doctor",
+      "text": "Filter by specialty or name and compare real profiles side by side."
+    },
+    "pick": {
+      "title": "Pick an open slot",
+      "text": "Only truly free times are shown. A slot locks the moment someone books it."
+    },
+    "confirm": {
+      "title": "Get it confirmed",
+      "text": "Your doctor approves the request and the details arrive by email right away."
+    }
+  },
+  "top": {
+    "title": "Top rated right now",
+    "all": "See every doctor →",
+    "nextFree": "<b>{{when}}</b> next free"
+  },
+  "doctors": {
+    "eyebrow": "For doctors",
+    "title": "Run your practice, not your phone.",
+    "description": "Set weekly hours and time off, approve requests in one tap, and keep a short note on every visit. Your own workspace, built for the clinic day.",
+    "open": "Open my workspace",
+    "join": "Join as a doctor",
+    "signIn": "Doctor sign in",
+    "today": "Today · 5 visits",
+    "waiting": "2 requests waiting",
+    "review": "Blood pressure review",
+    "ecg": "ECG follow-up · now",
+    "inVisit": "In visit",
+    "first": "First visit"
+  },
+  "faq": {
+    "title": "Good to know",
+    "cancelQuestion": "Can I cancel or reschedule?",
+    "cancelAnswer_one": "Yes — from My visits, up to {{count}} hour before the appointment. After that, contact the clinic.",
+    "cancelAnswer_other": "Yes — from My visits, up to {{count}} hours before the appointment. After that, contact the clinic.",
+    "aheadQuestion": "How far ahead can I book?",
+    "aheadAnswer_one": "Up to {{count}} day ahead, in the slots each doctor has opened.",
+    "aheadAnswer_other": "Up to {{count}} days ahead, in the slots each doctor has opened.",
+    "verifiedQuestion": "Are the doctors verified?",
+    "verifiedAnswer": "Every doctor account is reviewed and approved by an admin before it can take bookings."
+  }
+}

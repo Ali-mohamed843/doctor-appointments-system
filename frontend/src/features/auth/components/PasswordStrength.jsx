@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { CheckIcon } from '@/components/ui'
 import { PASSWORD_RULES } from '../schemas'
@@ -5,6 +6,7 @@ import { PASSWORD_RULES } from '../schemas'
 const TONES = ['bg-rose-600', 'bg-rose-600', 'bg-honey-deep', 'bg-honey-deep', 'bg-ink']
 
 export default function PasswordStrength({ value = '' }) {
+  const { t } = useTranslation()
   const results = PASSWORD_RULES.map((rule) => ({ label: rule.label, passed: rule.test(value) }))
   const score = results.filter((result) => result.passed).length
 
@@ -35,7 +37,7 @@ export default function PasswordStrength({ value = '' }) {
             >
               <CheckIcon size={10} strokeWidth={3.5} />
             </span>
-            {result.label}
+            {t(result.label)}
           </li>
         ))}
       </ul>

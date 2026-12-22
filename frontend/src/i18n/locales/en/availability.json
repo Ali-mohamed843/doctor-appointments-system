@@ -1,0 +1,38 @@
+{
+  "title": "Availability",
+  "eyebrow": "Patients only see times inside these hours",
+  "saved": "Saved",
+  "savedMessage": "Availability saved. Patients see the new hours right away.",
+  "loading": "Loading your schedule",
+  "weekly": "Weekly hours",
+  "visitLength": "Visit length",
+  "minutes": "{{minutes}} min",
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "summary": "<b>{{hours}} open hours</b> a week across {{days}} → <b>{{slots}}</b> bookable {{minutes}}-minute slots.",
+  "closed": "Closed",
+  "open": "{{day}} open",
+  "slots_one": "{{count}} slot",
+  "slots_other": "{{count}} slots",
+  "unknownSlots": "— slots",
+  "rangeStart": "{{day}} range {{number}} start",
+  "rangeEnd": "{{day}} range {{number}} end",
+  "removeRange": "Remove {{day}} range {{number}}",
+  "addHours": "+ Add hours",
+  "problems": {
+    "order": "Each range must end after it starts",
+    "overlap": "Time ranges on the same day cannot overlap",
+    "empty": "Add at least one time range or turn the day off"
+  },
+  "timeOff": {
+    "title": "Time off",
+    "none": "No time off planned.",
+    "label": "Label",
+    "example": "e.g. Vacation",
+    "from": "From",
+    "to": "To",
+    "badRange": "End date must be after the start",
+    "add": "Add time off",
+    "remove": "Remove {{label}}"
+  }
+}

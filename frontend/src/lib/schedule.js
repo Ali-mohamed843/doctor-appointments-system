@@ -41,10 +41,9 @@ export function findRangeProblem(ranges) {
   const sorted = [...ranges].sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
   for (let index = 0; index < sorted.length; index += 1) {
     const range = sorted[index]
-    if (toMinutes(range.end) <= toMinutes(range.start)) return 'Each range must end after it starts'
+    if (toMinutes(range.end) <= toMinutes(range.start)) return 'availability.problems.order'
     const next = sorted[index + 1]
-    if (next && toMinutes(next.start) < toMinutes(range.end))
-      return 'Time ranges on the same day cannot overlap'
+    if (next && toMinutes(next.start) < toMinutes(range.end)) return 'availability.problems.overlap'
   }
   return null
 }

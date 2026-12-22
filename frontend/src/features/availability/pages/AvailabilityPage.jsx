@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { errorMessage } from '@/lib/api'
 import { SLOT_LENGTHS, WEEK_ORDER, findRangeProblem, toMinutes, weekSummary } from '@/lib/schedule'
 import { useToast } from '@/lib/toast'
@@ -25,6 +26,7 @@ function hourLabels({ from, to }) {
 }
 
 function AvailabilityEditor({ saved }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const [draft, setDraft] = useState(saved)
   const [save, { isLoading }] = useSaveAvailabilityMutation()
@@ -49,14 +51,14 @@ function AvailabilityEditor({ saved }) {
       notify(errorMessage(result.error), 'error')
       return
     }
-    notify('Availability saved. Patients see the new hours right away.')
+    notify(t('availability.savedMessage'))
   }
 
   return (
     <>
       <PageHeader
-        eyebrow="Patients only see times inside these hours"
-        title="Availability"
+        eyebrow={t('availability.eyebrow')}
+        title={t('availability.title')}
         actions={
           <Button
             variant="accent"
@@ -67,11 +69,11 @@ function AvailabilityEditor({ saved }) {
             disabled={!dirty || invalid}
           >
             {dirty ? (
-              'Save changes'
+              t('common.actions.saveChanges')
             ) : (
               <>
                 <CheckIcon size={18} strokeWidth={2.6} />
-                Saved
+                {t('availability.saved')}
               </>
             )}
           </Button>
@@ -82,17 +84,20 @@ function AvailabilityEditor({ saved }) {
         <Panel aria-labelledby="week-title" className="flex min-w-0 flex-[999_1_32.5rem] flex-col gap-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="week-title" className="text-xl font-bold">
-              Weekly hours
+              {t('availability.weekly')}
             </h2>
             <Segmented
               variant="compact"
-              label="Visit length"
+              label={t('availability.visitLength')}
               value={draft.slotMinutes}
               onChange={(minutes) => setDraft((current) => ({ ...current, slotMinutes: minutes }))}
-              options={SLOT_LENGTHS.map((minutes) => ({ value: minutes, label: `${minutes} min` }))}
+              options={SLOT_LENGTHS.map((minutes) => ({
+                value: minutes,
+                label: t('availability.minutes', { minutes }),
+              }))}
             />
           </div>
-          <div className="flex pl-[10.5rem] text-xs text-muted sm:pr-20" aria-hidden="true">
+          <div className="flex ps-[10.5rem] text-xs text-muted sm:pe-20" aria-hidden="true">
             <div className="flex flex-1 justify-between">
               {hourLabels(scale).map((label) => (
                 <span key={label}>{label}</span>
@@ -114,9 +119,16 @@ function AvailabilityEditor({ saved }) {
             })}
           </div>
           <p className="text-sm text-stone">
-            <strong className="text-ink">{hours} open hours</strong> a week across {summary.days}{' '}
-            {summary.days === 1 ? 'day' : 'days'} → <strong className="text-ink">{summary.slots}</strong>{' '}
-            bookable {draft.slotMinutes}-minute slots.
+            <Trans
+              i18nKey="availability.summary"
+              values={{
+                hours,
+                days: t('availability.days', { count: summary.days }),
+                slots: summary.slots,
+                minutes: draft.slotMinutes,
+              }}
+              components={{ b: <strong className="text-ink" /> }}
+            />
           </p>
         </Panel>
 
@@ -132,9 +144,10 @@ function AvailabilityEditor({ saved }) {
 }
 
 export default function AvailabilityPage() {
+  const { t } = useTranslation()
   const { data, isLoading, error, refetch, fulfilledTimeStamp } = useGetAvailabilityQuery()
 
-  if (isLoading) return <PageLoader label="Loading your schedule" />
+  if (isLoading) return <PageLoader label={t('availability.loading')} />
   if (error) return <LoadError error={error} onRetry={refetch} />
   return <AvailabilityEditor key={fulfilledTimeStamp} saved={data} />
 }
