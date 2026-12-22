@@ -17,6 +17,16 @@
     "count": "Count",
     "share": "Share"
   },
+  "week": {
+    "title": "Next 7 days",
+    "total_one": "{{count}} visit",
+    "total_other": "{{count}} visits",
+    "day": "{{day}}: {{confirmed}} confirmed, {{pending}} pending",
+    "waiting_one": "{{count}} visit is waiting for the doctor.",
+    "waiting_other": "{{count}} visits are waiting for the doctor.",
+    "allConfirmed": "Every visit is confirmed.",
+    "empty": "No visits booked yet."
+  },
   "overview": {
     "title": "System overview",
     "upcoming": "Coming up",
@@ -115,7 +125,9 @@
     "any": "All",
     "when": "When",
     "reason": "Reason",
-    "empty": "No appointments with this status"
+    "empty": "No appointments with this status",
+    "showAll": "Show all",
+    "emptyDay": "No visits on this day"
   },
   "settings": {
     "title": "Settings",
