@@ -19,7 +19,7 @@ export function normalizeEmail(value) {
 }
 
 export function isId(value) {
-  return typeof value === 'string' && mongoose.isValidObjectId(value)
+  return typeof value === 'string' && mongoose.isObjectIdOrHexString(value)
 }
 
 export function passwordProblem(password) {
@@ -27,6 +27,10 @@ export function passwordProblem(password) {
   if (password.length > 128) return 'Use at most 128 characters'
   if (!/[A-Z]/.test(password) || !/\d/.test(password)) return 'Include an uppercase letter and a number'
   return null
+}
+
+export function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 export function queryValue(value) {

@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcrypt'
 import mongoose from 'mongoose'
 import { IS_PRODUCTION, SEED_PASSWORD } from '../config/env.js'
 import { connectToDatabase, disconnectFromDatabase } from '../database/mongodb.js'

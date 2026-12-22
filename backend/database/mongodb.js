@@ -1,6 +1,8 @@
 import mongoose from 'mongoose'
 import { MONGODB_DB, MONGODB_URI } from '../config/env.js'
 
+const MAX_POOL_SIZE = 10
+
 let connecting = null
 
 export function connectToDatabase(uri = MONGODB_URI) {
@@ -8,7 +10,7 @@ export function connectToDatabase(uri = MONGODB_URI) {
   if (!connecting) {
     mongoose.set('strictQuery', true)
     connecting = mongoose
-      .connect(uri, { dbName: MONGODB_DB, serverSelectionTimeoutMS: 10000 })
+      .connect(uri, { dbName: MONGODB_DB, maxPoolSize: MAX_POOL_SIZE, serverSelectionTimeoutMS: 10000 })
       .then(() => mongoose.connection)
       .catch((error) => {
         connecting = null

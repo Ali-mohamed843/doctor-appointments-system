@@ -20,6 +20,8 @@ const TILES = [
   'bg-paper text-ink border border-line hover:text-ink',
 ]
 
+const TOP_RATED = { sort: 'rating', pageSize: 3 }
+
 const AVATAR_TINTS = ['bg-honey', 'bg-ember-soft', 'bg-clay']
 
 const STEPS = [
@@ -39,12 +41,9 @@ export default function LandingPage() {
   const user = useSelector(selectCurrentUser)
   const { data: specialties = [] } = useGetSpecialtiesQuery()
   const { data: settings } = useGetSettingsQuery()
-  const { data: doctors = [] } = useGetDoctorsQuery({}, { skip: user?.role !== 'patient' })
+  const { data: doctors } = useGetDoctorsQuery(TOP_RATED, { skip: user?.role !== 'patient' })
 
-  const topRated = [...doctors]
-    .filter((doctor) => doctor.rating)
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 3)
+  const topRated = doctors?.items.filter((doctor) => doctor.rating) ?? []
   const cancelHours = settings?.cancellationWindowHours ?? 24
   const bookingDays = settings?.bookingWindowDays ?? 30
   const doctorCta = user ? ROLE_HOME[user.role] : '/register?role=doctor'

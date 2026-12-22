@@ -169,7 +169,7 @@ All endpoints live under `/api/v1`. Responses look like `{ "success": true, "dat
 | Area         | Endpoints                                                                                                                                                                            |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Auth         | `POST /auth/register`, `/auth/verify-email`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`; `GET /auth/me`; `PATCH /auth/password` |
-| Doctors      | `GET /doctors`, `/doctors/:id`, `/doctors/:id/slots`; `GET`/`PATCH /doctors/me`; `GET`/`PUT /doctors/me/availability`; `GET /doctors/me/stats`                                       |
+| Doctors      | `GET /doctors?specialty&q&maxFee&minRating&freeWithin&sort&page&pageSize`, `/doctors/:id`, `/doctors/:id/slots`; `GET`/`PATCH /doctors/me`; `GET`/`PUT /doctors/me/availability`; `GET /doctors/me/stats`                                       |
 | Appointments | `GET`/`POST /appointments`; `PATCH /appointments/:id/cancel`, `/reschedule`, `/status`, `/note`                                                                                      |
 | Patients     | `GET`/`PATCH /patients/me`                                                                                                                                                           |
 | Specialties  | `GET /specialties`; `POST`, `PATCH /:id`, `DELETE /:id` for admins                                                                                                                   |
@@ -190,7 +190,7 @@ All endpoints live under `/api/v1`. Responses look like `{ "success": true, "dat
 
 The app runs on Vercel as one project. `vercel.json` sends `/api/*` to the Express backend and everything else to the React build, so the site and the API share one domain.
 
-Security headers for the pages are set on the frontend service in `vercel.json`.
+Security headers for the pages are set on the frontend service in `vercel.json`. Built files under `/assets` have hashed names, so browsers keep them for a year. Signed-out requests to `/settings` and `/specialties` are cached on Vercel for one minute.
 
 Set these environment variables in the Vercel project: `MONGODB_URI`, `MONGODB_DB`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `TRUST_PROXY=1`, `APP_TIMEZONE`, and the `SMTP_*` values. In MongoDB Atlas, allow network access from `0.0.0.0/0`, because Vercel's servers have no fixed IP addresses.
 

@@ -3,6 +3,7 @@ import { today } from '@/lib/dates'
 import { db, nextId, persist } from '../db'
 import { API, authenticate, fail, findOr404, isEmail, ok, readBody, route, validate } from '../http'
 import { sendEmail } from '../mail'
+import { paginate } from '../paginate'
 import { doctorAccount, publicUser, specialtyOf } from '../views'
 import { sendPasswordSetup } from './auth'
 
@@ -77,11 +78,8 @@ export const adminHandlers = [
         .filter((user) => !status || user.status === status)
         .filter((user) => `${user.firstName} ${user.lastName} ${user.email}`.toLowerCase().includes(query))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      const pageSize = Number(params.get('pageSize')) || 10
-      const pageCount = Math.max(Math.ceil(users.length / pageSize), 1)
-      const page = Math.min(Number(params.get('page')) || 1, pageCount)
-      const items = users.slice((page - 1) * pageSize, page * pageSize).map(adminRow)
-      return ok({ items, page, pageSize, pageCount, total: users.length })
+      const { items, ...paging } = paginate(users, params)
+      return ok({ items: items.map(adminRow), ...paging })
     }),
   ),
 

@@ -3,10 +3,18 @@ import { addDays, parseISODate, toISODate, today } from '@/lib/dates'
 import { SLOT_LENGTHS, countSlots, findRangeProblem } from '@/lib/schedule'
 import { db, nextId, persist } from '../db'
 import { API, authenticate, fail, ok, readBody, route, validate } from '../http'
+import { paginate } from '../paginate'
 import { isOnTimeOff, scheduleWindow } from '../scheduling'
 import { doctorAccount, doctorCard } from '../views'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+const opening = ({ nextAvailable }) => (nextAvailable ? `${nextAvailable.date} ${nextAvailable.time}` : '~')
+
+const DOCTOR_SORTS = {
+  rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
+  fee: (a, b) => a.fee - b.fee,
+}
 
 function listedDoctors() {
   return db.users.filter((user) => user.role === 'doctor' && user.status === 'active')
@@ -35,19 +43,26 @@ export const doctorHandlers = [
     `${API}/doctors`,
     route(({ request }) => {
       authenticate(request)
-      const url = new URL(request.url)
-      const specialty = url.searchParams.get('specialty')
-      const query = url.searchParams.get('q')?.trim().toLowerCase() ?? ''
-      const doctors = listedDoctors()
+      const params = new URL(request.url).searchParams
+      const specialty = params.get('specialty')
+      const query = params.get('q')?.trim().toLowerCase() ?? ''
+      const maxFee = params.has('maxFee') ? Number(params.get('maxFee')) : Infinity
+      const minRating = Number(params.get('minRating'))
+      const freeWithin = Number(params.get('freeWithin'))
+      const lastDate = freeWithin && toISODate(addDays(parseISODate(today()), freeWithin - 1))
+      const matching = listedDoctors()
         .map(doctorCard)
         .filter((doctor) => !specialty || doctor.specialty?.id === specialty)
         .filter((doctor) => `${doctor.firstName} ${doctor.lastName}`.toLowerCase().includes(query))
-        .sort((a, b) => {
-          const left = a.nextAvailable ? `${a.nextAvailable.date} ${a.nextAvailable.time}` : '~'
-          const right = b.nextAvailable ? `${b.nextAvailable.date} ${b.nextAvailable.time}` : '~'
-          return left.localeCompare(right)
-        })
-      return ok(doctors)
+      const fees = matching.map((doctor) => doctor.fee)
+      const shown = matching
+        .filter((doctor) => doctor.fee <= maxFee && (doctor.rating ?? 0) >= minRating)
+        .filter((doctor) => !lastDate || (doctor.nextAvailable && doctor.nextAvailable.date <= lastDate))
+        .sort(DOCTOR_SORTS[params.get('sort')] ?? ((a, b) => opening(a).localeCompare(opening(b))))
+      return ok({
+        ...paginate(shown, params),
+        fees: { min: fees.length ? Math.min(...fees) : 0, max: Math.max(0, ...fees) },
+      })
     }),
   ),
 

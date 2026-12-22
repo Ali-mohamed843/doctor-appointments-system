@@ -1,26 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useGetSpecialtiesQuery } from '@/features/specialties/specialtiesApi'
-import { daysBetween, today } from '@/lib/dates'
 import { useDebouncedValue } from '@/lib/hooks'
 import { cn } from '@/lib/cn'
-import { Button, EmptyState, LoadError, PageLoader, SearchIcon, Segmented } from '@/components/ui'
+import { Button, EmptyState, LoadError, PageLoader, Pagination, SearchIcon, Segmented } from '@/components/ui'
 import { useGetDoctorsQuery } from '../doctorsApi'
 import { formatFee } from '../format'
 import DoctorCard from '../components/DoctorCard'
 
 const SORTS = {
-  soonest: { label: 'Soonest available', compare: null },
-  rating: { label: 'Highest rated', compare: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) },
-  fee: { label: 'Lowest fee', compare: (a, b) => a.fee - b.fee },
+  soonest: { label: 'Soonest available', params: {} },
+  rating: { label: 'Highest rated', params: { sort: 'rating' } },
+  fee: { label: 'Lowest fee', params: { sort: 'fee' } },
 }
+
+const TOP_RATING = 4.5
 
 const LEGEND = 'mb-3 eyebrow'
 const CHECK = 'flex items-center gap-2.5 text-[0.9375rem]'
-
-function freeWithin(doctor, days) {
-  return Boolean(doctor.nextAvailable) && daysBetween(today(), doctor.nextAvailable.date) < days
-}
 
 export default function DoctorsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -32,18 +29,26 @@ export default function DoctorsPage() {
   const [freeThisWeek, setFreeThisWeek] = useState(false)
   const [maxFee, setMaxFee] = useState(null)
   const [topRatedOnly, setTopRatedOnly] = useState(false)
+  const [paging, setPaging] = useState({ key: '', page: 1 })
+  const results = useRef(null)
+  const debouncedMaxFee = useDebouncedValue(maxFee)
+  const freeWithin = freeToday ? 1 : freeThisWeek ? 7 : null
+  const filters = {
+    ...SORTS[sort].params,
+    ...(specialty && { specialty }),
+    ...(debouncedQuery && { q: debouncedQuery }),
+    ...(freeWithin && { freeWithin }),
+    ...(debouncedMaxFee !== null && { maxFee: debouncedMaxFee }),
+    ...(topRatedOnly && { minRating: TOP_RATING }),
+  }
+  const listKey = JSON.stringify(filters)
+  const page = paging.key === listKey ? paging.page : 1
+  if (paging.key !== listKey) setPaging({ key: listKey, page: 1 })
 
   const { data: specialties = [] } = useGetSpecialtiesQuery()
-  const {
-    data: doctors = [],
-    isLoading,
-    isFetching,
-    error,
-    refetch,
-  } = useGetDoctorsQuery({
-    specialty,
-    q: debouncedQuery,
-  })
+  const { data, isLoading, isFetching, error, refetch } = useGetDoctorsQuery({ ...filters, page })
+  const doctors = data?.items ?? []
+  const total = data?.total ?? 0
 
   useEffect(() => {
     setSearchParams(
@@ -57,24 +62,13 @@ export default function DoctorsPage() {
     )
   }, [debouncedQuery, setSearchParams])
 
-  const feeCap = useMemo(() => Math.max(0, ...doctors.map((doctor) => doctor.fee)), [doctors])
-  const feeFloor = useMemo(
-    () => (doctors.length ? Math.min(...doctors.map((doctor) => doctor.fee)) : 0),
-    [doctors],
-  )
+  const { min: feeFloor, max: feeCap } = data?.fees ?? { min: 0, max: 0 }
   const feeLimit = maxFee === null ? feeCap : Math.min(maxFee, feeCap)
 
-  const shown = useMemo(() => {
-    const filtered = doctors.filter(
-      (doctor) =>
-        (!freeToday || freeWithin(doctor, 1)) &&
-        (!freeThisWeek || freeWithin(doctor, 7)) &&
-        doctor.fee <= feeLimit &&
-        (!topRatedOnly || (doctor.rating ?? 0) >= 4.5),
-    )
-    const { compare } = SORTS[sort]
-    return compare ? [...filtered].sort(compare) : filtered
-  }, [doctors, freeToday, freeThisWeek, feeLimit, topRatedOnly, sort])
+  const goToPage = (next) => {
+    setPaging({ key: listKey, page: next })
+    results.current?.scrollIntoView({ block: 'start' })
+  }
 
   const pickSpecialty = (value) =>
     setSearchParams(
@@ -204,7 +198,7 @@ export default function DoctorsPage() {
           </fieldset>
         </aside>
 
-        <div className="flex min-w-0 flex-[999_1_35rem] flex-col gap-4">
+        <div ref={results} className="flex min-w-0 flex-[999_1_35rem] scroll-mt-24 flex-col gap-4">
           {isLoading ? (
             <PageLoader label="Finding doctors" />
           ) : error ? (
@@ -213,13 +207,25 @@ export default function DoctorsPage() {
             <>
               <p aria-live="polite" className="text-[0.9375rem] text-stone">
                 <b className="text-ink">
-                  {shown.length} {shown.length === 1 ? 'doctor' : 'doctors'}
+                  {total} {total === 1 ? 'doctor' : 'doctors'}
                 </b>{' '}
                 · sorted by {SORTS[sort].label.toLowerCase()}
                 {isFetching && ' · updating…'}
               </p>
-              {shown.length ? (
-                shown.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} />)
+              {doctors.length ? (
+                <>
+                  {doctors.map((doctor) => (
+                    <DoctorCard key={doctor.id} doctor={doctor} />
+                  ))}
+                  <div className="flex justify-end">
+                    <Pagination
+                      label="Doctors pages"
+                      page={Math.min(page, data.pageCount)}
+                      pageCount={data.pageCount}
+                      onChange={goToPage}
+                    />
+                  </div>
+                </>
               ) : (
                 <EmptyState
                   title="No doctors match that search"
