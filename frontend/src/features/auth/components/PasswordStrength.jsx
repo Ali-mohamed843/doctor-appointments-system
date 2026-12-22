@@ -9,7 +9,7 @@ export default function PasswordStrength({ value = '' }) {
   const score = results.filter((result) => result.passed).length
 
   return (
-    <div className="flex flex-col gap-2" aria-live="polite">
+    <div className="flex flex-col gap-2 short:gap-1.5" aria-live="polite">
       <div className="grid grid-cols-4 gap-1.5">
         {results.map((result, index) => (
           <span

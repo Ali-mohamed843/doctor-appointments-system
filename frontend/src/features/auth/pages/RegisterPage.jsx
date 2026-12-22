@@ -94,7 +94,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5 short:gap-2.5">
       <AuthHeading title="Create your account" compact />
 
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
@@ -161,29 +161,27 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <TextField
-            label="Email"
-            type="email"
-            size="sm"
-            autoComplete="email"
-            error={errors.email?.message}
-            {...register('email')}
-          />
-          <TextField
-            label="Password"
-            type="password"
-            size="sm"
-            autoComplete="new-password"
-            error={errors.password?.message}
-            {...register('password')}
-          />
-        </div>
+      <TextField
+        label="Email"
+        type="email"
+        size="sm"
+        autoComplete="email"
+        error={errors.email?.message}
+        {...register('email')}
+      />
+      <div className="flex flex-col gap-2 short:gap-1.5">
+        <TextField
+          label="Password"
+          type="password"
+          size="sm"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
         <PasswordStrength value={password} />
       </div>
 
-      <Button type="submit" size="xl" block loading={isLoading}>
+      <Button type="submit" size="xl" block loading={isLoading} className="short:min-h-12">
         Create {role} account
       </Button>
       <AuthFootnote>

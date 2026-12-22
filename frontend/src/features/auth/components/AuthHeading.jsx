@@ -6,7 +6,7 @@ export default function AuthHeading({ title, compact = false, children }) {
       <h2
         className={cn(
           'font-display leading-tight font-bold tracking-[-0.03em]',
-          compact ? 'text-[2rem]' : 'text-4xl',
+          compact ? 'text-[2rem] short:text-[1.625rem]' : 'text-4xl',
         )}
       >
         {title}
