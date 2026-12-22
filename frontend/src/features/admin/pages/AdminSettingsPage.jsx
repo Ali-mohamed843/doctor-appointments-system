@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import ChangePasswordCard from '@/features/profile/components/ChangePasswordCard'
 import { useGetSettingsQuery } from '@/features/profile/profileApi'
 import { errorMessage } from '@/lib/api'
 import { applyServerErrors } from '@/lib/forms'
@@ -111,6 +112,9 @@ export default function AdminSettingsPage() {
       ) : (
         <SettingsForm settings={data} />
       )}
+      <div className="mt-6 max-w-2xl">
+        <ChangePasswordCard />
+      </div>
     </>
   )
 }

@@ -117,6 +117,7 @@ async function seed() {
   if (IS_PRODUCTION && !process.argv.includes('--force')) {
     throw new Error('Refusing to reset a production database. Pass --force if you really mean it.')
   }
+  if (!SEED_PASSWORD) throw new Error('SEED_PASSWORD is missing. Add it to backend/.env')
   await connectToDatabase()
   const specialtyCount = await seedDemoData()
   console.log(

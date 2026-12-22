@@ -2,7 +2,7 @@ import { addDays, toISODate } from '@/lib/dates'
 
 const STORAGE_KEY = 'careslot-mock-db-v1'
 
-export const DEMO_PASSWORD = 'CareSlot#2026'
+export const DEMO_PASSWORD = 'Mock#Pass1234'
 
 export const DEMO_ACCOUNTS = [
   { role: 'Patient', email: 'patient@careslot.test' },
