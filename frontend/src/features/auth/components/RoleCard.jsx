@@ -8,7 +8,7 @@ export default function RoleCard({ selected, onSelect, title, text }) {
       onClick={onSelect}
       aria-checked={selected}
       className={cn(
-        'flex items-center gap-3 rounded-2xl bg-transparent p-3.5 text-left transition-colors',
+        'flex min-h-12 items-center gap-3 rounded-control bg-transparent px-3.5 py-2 text-left transition-colors',
         selected ? 'border-2 border-ink' : 'border border-line hover:border-ink',
       )}
     >
@@ -21,7 +21,7 @@ export default function RoleCard({ selected, onSelect, title, text }) {
       >
         {selected && <span className="size-2 rounded-full bg-ember" />}
       </span>
-      <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <span className="font-semibold">{title}</span>
         <span className="text-small text-muted">{text}</span>
       </span>

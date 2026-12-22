@@ -1,9 +1,15 @@
 import { useId } from 'react'
 import { cn } from '@/lib/cn'
 
-function controlClass(error, extra) {
+const CONTROL_SIZES = {
+  md: 'min-h-13 rounded-field py-3',
+  sm: 'min-h-11 rounded-control py-2',
+}
+
+function controlClass(error, extra, size = 'md') {
   return cn(
-    'min-h-13 w-full rounded-field border bg-paper px-4 py-3 text-base text-ink outline-none transition placeholder:text-faint focus:border-ink focus:ring-2 focus:ring-ember focus:ring-offset-2 focus:ring-offset-bone disabled:bg-sand disabled:text-muted',
+    CONTROL_SIZES[size],
+    'w-full border bg-paper px-4 text-base text-ink outline-none transition placeholder:text-faint focus:border-ink focus:ring-2 focus:ring-ember focus:ring-offset-2 focus:ring-offset-bone disabled:bg-sand disabled:text-muted',
     error ? 'border-rose-600 bg-rose-50' : 'border-line',
     extra,
   )
@@ -38,7 +44,17 @@ function describedBy(id, error, hint) {
   return undefined
 }
 
-export function TextField({ label, hint, error, optional, hideLabel, className, inputClassName, ...props }) {
+export function TextField({
+  label,
+  hint,
+  error,
+  optional,
+  hideLabel,
+  className,
+  inputClassName,
+  size,
+  ...props
+}) {
   const id = useId()
   return (
     <FieldShell {...{ id, label, hint, error, optional, hideLabel, className }}>
@@ -46,14 +62,24 @@ export function TextField({ label, hint, error, optional, hideLabel, className, 
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, error, hint)}
-        className={controlClass(error, inputClassName)}
+        className={controlClass(error, inputClassName, size)}
         {...props}
       />
     </FieldShell>
   )
 }
 
-export function SelectField({ label, hint, error, optional, hideLabel, className, children, ...props }) {
+export function SelectField({
+  label,
+  hint,
+  error,
+  optional,
+  hideLabel,
+  className,
+  size,
+  children,
+  ...props
+}) {
   const id = useId()
   return (
     <FieldShell {...{ id, label, hint, error, optional, hideLabel, className }}>
@@ -61,7 +87,7 @@ export function SelectField({ label, hint, error, optional, hideLabel, className
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, error, hint)}
-        className={controlClass(error)}
+        className={controlClass(error, undefined, size)}
         {...props}
       >
         {children}
