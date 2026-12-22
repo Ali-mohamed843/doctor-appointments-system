@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { isolate } from '@/i18n'
 import { formatRelativeDay } from '@/lib/dates'
 import { fullName } from '@/lib/people'
 import { Avatar, Button } from '@/components/ui'
 
 export default function RequestCard({ appointment, busy, onDecide }) {
+  const { t } = useTranslation()
   const [note, setNote] = useState('')
   const patient = appointment.patient
 
@@ -18,20 +21,22 @@ export default function RequestCard({ appointment, busy, onDecide }) {
           </p>
         </div>
       </div>
-      {appointment.reason && <p className="text-sm text-stone">&ldquo;{appointment.reason}&rdquo;</p>}
+      {appointment.reason && (
+        <p className="text-sm text-stone">&ldquo;{isolate(appointment.reason)}&rdquo;</p>
+      )}
       <label className="flex">
-        <span className="sr-only">Note for {fullName(patient)}</span>
+        <span className="sr-only">{t('doctor.note.for', { name: fullName(patient) })}</span>
         <input
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={500}
-          placeholder="Add a note for the patient (optional)"
+          placeholder={t('doctor.note.placeholder')}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-bone px-3.5 text-sm outline-none placeholder:text-faint focus:border-ink"
         />
       </label>
       <div className="flex gap-2">
         <Button className="flex-1" disabled={busy} onClick={() => onDecide(appointment, 'confirmed', note)}>
-          Confirm
+          {t('doctor.confirm')}
         </Button>
         <Button
           variant="outline"
@@ -39,7 +44,7 @@ export default function RequestCard({ appointment, busy, onDecide }) {
           disabled={busy}
           onClick={() => onDecide(appointment, 'cancelled', note)}
         >
-          Decline
+          {t('doctor.decline')}
         </Button>
       </div>
     </article>

@@ -1,0 +1,32 @@
+{
+  "title": "Hi {{name}} — here's<br/>what's coming up.",
+  "upcoming": "Upcoming",
+  "past": "Past",
+  "tabs": "Visits",
+  "loading": "Loading appointments",
+  "cancelled": "Appointment cancelled.",
+  "window_one": "You can reschedule or cancel up to {{count}} hour before a visit.",
+  "window_other": "You can reschedule or cancel up to {{count}} hours before a visit.",
+  "emptyUpcoming": "No upcoming visits",
+  "emptyPast": "No past visits yet",
+  "emptyText": "Find a doctor and book your first visit.",
+  "next": "Next visit",
+  "with": "{{time}} with {{doctor}}",
+  "reschedule": "Reschedule",
+  "cancelVisit": "Cancel visit",
+  "bookAgain": "Book again",
+  "doctorNote": "Doctor's note: {{note}}",
+  "details": {
+    "title": "Your details",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "edit": "Edit profile"
+  },
+  "labels": "What the labels mean",
+  "confirm": {
+    "title": "Cancel this visit?",
+    "text": "{{doctor}} · {{day}} at {{time}}. The slot will be released for other patients.",
+    "keep": "Keep it"
+  }
+}

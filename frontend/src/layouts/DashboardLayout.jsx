@@ -1,15 +1,18 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
 import { selectCurrentUser } from '@/features/auth/authSlice'
 import { useLogoutMutation } from '@/features/auth/authApi'
+import { specialtyName } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { displayName } from '@/lib/people'
-import { Avatar, CloseIcon, Logo, LogoutIcon, MenuIcon } from '@/components/ui'
+import { Avatar, CloseIcon, LanguageSwitch, Logo, LogoutIcon, MenuIcon } from '@/components/ui'
 import { NAVIGATION } from './navigation'
 import { useNavBadges } from './useNavBadges'
 
 function Sidebar({ user, onNavigate }) {
+  const { t } = useTranslation()
   const config = NAVIGATION[user.role]
   const badges = useNavBadges(user.role)
   const [logout, { isLoading }] = useLogoutMutation()
@@ -20,17 +23,21 @@ function Sidebar({ user, onNavigate }) {
     navigate('/login', { replace: true })
   }
 
-  const caption = user.role === 'doctor' ? (user.specialty?.name ?? 'Doctor') : config.caption
+  const caption =
+    user.role === 'doctor' ? specialtyName(user.specialty) || t('common.roles.doctor') : t(config.caption)
 
   return (
     <div className="flex h-full flex-col gap-7 px-4 py-6">
       <div className="flex items-center gap-2.5 px-2">
         <Logo inverse to={user.role === 'doctor' ? '/doctor' : '/admin'} className="text-[1.375rem]" />
-        <span className={cn('ml-auto rounded-full px-2.5 py-1 text-xs font-bold', config.tag.className)}>
-          {config.tag.label}
+        <span className={cn('ms-auto rounded-full px-2.5 py-1 text-xs font-bold', config.tag.className)}>
+          {t(config.tag.label)}
         </span>
       </div>
-      <nav aria-label="Workspace" className="flex flex-col gap-1 text-[0.9375rem] font-medium">
+      <nav
+        aria-label={t('common.workspace.label')}
+        className="flex flex-col gap-1 text-[0.9375rem] font-medium"
+      >
         {config.items.map(({ to, label, icon: Icon, end, badge }) => {
           const count = badge ? badges[badge] : 0
           return (
@@ -49,9 +56,9 @@ function Sidebar({ user, onNavigate }) {
               }
             >
               <Icon size={18} />
-              {label}
+              {t(label)}
               {count > 0 && (
-                <span className="ml-auto rounded-full bg-ember px-2 py-0.5 text-xs font-bold text-ink">
+                <span className="ms-auto rounded-full bg-ember px-2 py-0.5 text-xs font-bold text-ink">
                   {count}
                 </span>
               )}
@@ -59,28 +66,32 @@ function Sidebar({ user, onNavigate }) {
           )
         })}
       </nav>
-      <div className="mt-auto flex items-center gap-3 rounded-[18px] bg-bone/6 p-3">
-        <Avatar person={user} size="sm" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{displayName(user)}</p>
-          <p className="truncate text-small text-faint">{caption}</p>
+      <div className="mt-auto flex flex-col gap-3">
+        <LanguageSwitch inverse className="self-start" />
+        <div className="flex items-center gap-3 rounded-[18px] bg-bone/6 p-3">
+          <Avatar person={user} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold rtl:whitespace-normal">{displayName(user)}</p>
+            <p className="truncate text-small text-faint">{caption}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoading}
+            aria-label={t('common.actions.logOut')}
+            title={t('common.actions.logOut')}
+            className="flex size-9 items-center justify-center rounded-[10px] text-mist hover:bg-bone/10 hover:text-ember"
+          >
+            <LogoutIcon size={18} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={isLoading}
-          aria-label="Log out"
-          title="Log out"
-          className="flex size-9 items-center justify-center rounded-[10px] text-mist hover:bg-bone/10 hover:text-ember"
-        >
-          <LogoutIcon size={18} />
-        </button>
       </div>
     </div>
   )
 }
 
 export default function DashboardLayout() {
+  const { t } = useTranslation()
   const user = useSelector(selectCurrentUser)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -91,7 +102,7 @@ export default function DashboardLayout() {
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-label={menuOpen ? t('common.actions.closeMenu') : t('common.actions.openMenu')}
           aria-expanded={menuOpen}
           className="flex size-10 items-center justify-center rounded-control border border-bone/25 text-bone"
         >

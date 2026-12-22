@@ -19,7 +19,7 @@ describe('schedule helpers', () => {
   })
 
   test('finds ranges that end before they start', () => {
-    expect(findRangeProblem([{ start: '12:00', end: '09:00' }])).toBe('Each range must end after it starts')
+    expect(findRangeProblem([{ start: '12:00', end: '09:00' }])).toBe('availability.problems.order')
   })
 
   test('finds overlapping ranges in any order', () => {
@@ -28,7 +28,7 @@ describe('schedule helpers', () => {
         { start: '11:00', end: '13:00' },
         { start: '09:00', end: '12:00' },
       ]),
-    ).toBe('Time ranges on the same day cannot overlap')
+    ).toBe('availability.problems.overlap')
   })
 
   test('accepts ranges that touch', () => {

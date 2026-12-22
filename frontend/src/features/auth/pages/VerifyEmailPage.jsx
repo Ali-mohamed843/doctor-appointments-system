@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useSearchParams } from 'react-router'
@@ -9,6 +10,7 @@ import { emailOnlySchema } from '../schemas'
 import ResultPanel from '../components/ResultPanel'
 
 function ResendForm() {
+  const { t } = useTranslation()
   const [resend, { isLoading, isSuccess }] = useResendVerificationMutation()
   const {
     register,
@@ -19,7 +21,7 @@ function ResendForm() {
   if (isSuccess)
     return (
       <p className="rounded-[18px] bg-brand-50 px-4.5 py-3.5 font-semibold text-ember-ink">
-        If that account needs confirming, a new link is on its way.
+        {t('auth.verify.resent')}
       </p>
     )
 
@@ -27,17 +29,23 @@ function ResendForm() {
     <form
       onSubmit={handleSubmit(({ email }) => resend(email))}
       noValidate
-      className="flex w-full flex-col gap-3 text-left"
+      className="flex w-full flex-col gap-3 text-start"
     >
-      <TextField label="Email" type="email" error={errors.email?.message} {...register('email')} />
+      <TextField
+        label={t('auth.fields.email')}
+        type="email"
+        error={errors.email?.message}
+        {...register('email')}
+      />
       <Button type="submit" size="lg" loading={isLoading}>
-        Send a new link
+        {t('auth.verify.resend')}
       </Button>
     </form>
   )
 }
 
 export default function VerifyEmailPage() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const [verify, { data, error, isSuccess, isError }] = useVerifyEmailMutation()
@@ -49,32 +57,28 @@ export default function VerifyEmailPage() {
     verify(token)
   }, [token, verify])
 
-  if (token && !isSuccess && !isError) return <PageLoader label="Confirming your email" />
+  if (token && !isSuccess && !isError) return <PageLoader label={t('auth.verify.confirming')} />
 
   if (isSuccess) {
     const pendingDoctor = data.role === 'doctor' && data.status === 'pending'
     return (
       <ResultPanel
         icon={CheckIcon}
-        title="Email confirmed"
+        title={t('auth.verify.title')}
         actions={
           <Button to="/login" size="lg">
-            Sign in
+            {t('auth.signIn')}
           </Button>
         }
       >
-        <p>
-          {pendingDoctor
-            ? 'Thanks! An admin will review your profile. You can sign in now to set up your availability.'
-            : 'Your account is active. Sign in to start booking.'}
-        </p>
+        <p>{pendingDoctor ? t('auth.verify.pendingDoctor') : t('auth.verify.active')}</p>
       </ResultPanel>
     )
   }
 
   return (
-    <ResultPanel icon={AlertIcon} tone="rose" title="Link not valid">
-      <p>{token ? errorMessage(error) : 'This page needs the link from your confirmation email.'}</p>
+    <ResultPanel icon={AlertIcon} tone="rose" title={t('auth.verify.invalid')}>
+      <p>{token ? errorMessage(error) : t('auth.verify.needsLink')}</p>
       <ResendForm />
     </ResultPanel>
   )

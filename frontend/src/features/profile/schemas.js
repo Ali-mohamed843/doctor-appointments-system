@@ -1,29 +1,33 @@
 import { z } from 'zod'
 
-const name = (label) => z.string().trim().min(1, `${label} is required`).max(50)
+const name = (message) => z.string().trim().min(1, message).max(50, 'validation.tooLong')
 const phone = z
   .string()
   .trim()
-  .regex(/^[+\d\s()-]{0,20}$/, 'Use digits, spaces and + only')
+  .regex(/^[+\d\s()-]{0,20}$/, 'validation.phone')
 
 export const patientProfileSchema = z.object({
-  firstName: name('First name'),
-  lastName: name('Last name'),
+  firstName: name('validation.firstName'),
+  lastName: name('validation.lastName'),
   phone,
   dateOfBirth: z
     .string()
-    .refine((value) => !value || value < new Date().toISOString().slice(0, 10), 'Pick a past date'),
+    .refine((value) => !value || value < new Date().toISOString().slice(0, 10), 'validation.pastDate'),
   gender: z.enum(['', 'female', 'male']),
 })
 
 export const doctorProfileSchema = z.object({
-  firstName: name('First name'),
-  lastName: name('Last name'),
+  firstName: name('validation.firstName'),
+  lastName: name('validation.lastName'),
   phone,
-  specialtyId: z.string().min(1, 'Choose a specialty'),
-  experienceYears: z.number({ error: 'Enter a number' }).int('Use whole years').min(0).max(70),
-  fee: z.number({ error: 'Enter a number' }).min(0, 'Fee cannot be negative').max(100000),
-  clinicName: z.string().trim().max(80),
-  location: z.string().trim().max(120),
-  bio: z.string().trim().max(600, 'Keep it under 600 characters'),
+  specialtyId: z.string().min(1, 'validation.specialty'),
+  experienceYears: z
+    .number({ error: 'validation.number' })
+    .int('validation.wholeYears')
+    .min(0, 'validation.years')
+    .max(70, 'validation.years'),
+  fee: z.number({ error: 'validation.number' }).min(0, 'validation.fee').max(100000, 'validation.feeMax'),
+  clinicName: z.string().trim().max(80, 'validation.tooLong'),
+  location: z.string().trim().max(120, 'validation.tooLong'),
+  bio: z.string().trim().max(600, 'validation.bio'),
 })

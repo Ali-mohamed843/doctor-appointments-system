@@ -1,0 +1,65 @@
+{
+  "eyebrow": "Your workspace",
+  "visit": "Visit",
+  "confirm": "Confirm",
+  "decline": "Decline",
+  "messages": {
+    "confirmed": "Appointment approved. The patient has been emailed.",
+    "cancelled": "Request declined. The patient has been emailed.",
+    "completed": "Visit marked as completed."
+  },
+  "appointments": {
+    "title": "Appointments",
+    "description": "Confirm requests, complete visits and leave notes for patients.",
+    "view": "Appointment view",
+    "loading": "Loading appointments",
+    "views": {
+      "pending": "Requests",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "empty": {
+      "pending": "No pending requests",
+      "upcoming": "Nothing booked yet",
+      "past": "No past appointments"
+    },
+    "complete": "Mark completed",
+    "yourNote": "Your note: {{note}}"
+  },
+  "note": {
+    "label": "Note",
+    "hint": "The patient sees this on their appointment.",
+    "save": "Save note",
+    "saved": "Note saved.",
+    "title": "Note for the patient",
+    "add": "Add note",
+    "edit": "Edit note",
+    "for": "Note for {{name}}",
+    "placeholder": "Add a note for the patient (optional)"
+  },
+  "schedule": {
+    "title": "Today's schedule",
+    "visits_one": "{{count}} visit",
+    "visits_other": "{{count}} visits",
+    "empty": "No visits booked for today.",
+    "inMinutes_one": "in {{count}} min",
+    "inMinutes_other": "in {{count}} min",
+    "now": "Now",
+    "done": "Mark done"
+  },
+  "today": {
+    "title": "{{greeting}}, {{doctor}}",
+    "timeOff": "Block time off",
+    "approval": "Your profile is waiting for admin approval. Set your availability now so patients can book you as soon as you go live.",
+    "visits": "Visits today",
+    "done": "{{count}} done",
+    "nextAt": "next at {{time}}",
+    "waiting": "Requests waiting",
+    "answer": "answer to confirm",
+    "booked": "Booked next 7 days",
+    "completed": "Completed",
+    "since": "visits since joining",
+    "requests": "Requests",
+    "caughtUp": "All caught up. New booking requests will show up here."
+  }
+}

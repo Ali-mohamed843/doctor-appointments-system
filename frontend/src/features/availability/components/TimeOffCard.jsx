@@ -1,21 +1,21 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
-import { daysBetween, formatDayNumber, today } from '@/lib/dates'
+import { daysBetween, formatDayMonthShort, formatDayNumber, today } from '@/lib/dates'
 import { CloseIcon } from '@/components/ui'
 
-const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
-
-function describe(period) {
+function describe(period, t) {
   const days = daysBetween(period.from, period.to) + 1
-  const from = dayMonth.format(new Date(`${period.from}T00:00:00`))
-  const to = dayMonth.format(new Date(`${period.to}T00:00:00`))
-  return `${period.from === period.to ? from : `${from} – ${to}`} · ${days} ${days === 1 ? 'day' : 'days'}`
+  const from = formatDayMonthShort(period.from)
+  const range = period.from === period.to ? from : `${from} – ${formatDayMonthShort(period.to)}`
+  return `${range} · ${t('availability.days', { count: days })}`
 }
 
 const INPUT =
   'min-h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-3 text-[0.9375rem] outline-none focus:border-ink'
 
 function TimeOffForm({ onAdd }) {
+  const { t } = useTranslation()
   const [form, setForm] = useState({ label: '', from: today(), to: today() })
   const badRange = form.to < form.from
   const invalid = !form.label.trim() || !form.from || !form.to || badRange
@@ -31,17 +31,17 @@ function TimeOffForm({ onAdd }) {
       className="flex flex-col gap-2.5 rounded-[22px] border-[1.5px] border-dashed border-mist p-4.5"
     >
       <label className="flex flex-col gap-1.5 text-small font-semibold">
-        Label
+        {t('availability.timeOff.label')}
         <input
           value={form.label}
-          placeholder="e.g. Vacation"
+          placeholder={t('availability.timeOff.example')}
           onChange={(event) => setForm({ ...form, label: event.target.value })}
           className={INPUT}
         />
       </label>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] gap-2.5">
         <label className="flex min-w-0 flex-col gap-1.5 text-small font-semibold">
-          From
+          {t('availability.timeOff.from')}
           <input
             type="date"
             min={today()}
@@ -51,7 +51,7 @@ function TimeOffForm({ onAdd }) {
           />
         </label>
         <label className="flex min-w-0 flex-col gap-1.5 text-small font-semibold">
-          To
+          {t('availability.timeOff.to')}
           <input
             type="date"
             min={form.from}
@@ -62,25 +62,31 @@ function TimeOffForm({ onAdd }) {
           />
         </label>
       </div>
-      {badRange && <p className="text-small font-medium text-rose-700">End date must be after the start</p>}
+      {badRange && (
+        <p className="text-small font-medium text-rose-700">{t('availability.timeOff.badRange')}</p>
+      )}
       <button
         type="submit"
         disabled={invalid}
         className="min-h-11 rounded-xl bg-ink text-sm font-semibold text-bone disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Add time off
+        {t('availability.timeOff.add')}
       </button>
     </form>
   )
 }
 
 export default function TimeOffCard({ periods, onChange }) {
+  const { t } = useTranslation()
+
   return (
     <section aria-labelledby="time-off-title" className="flex flex-col gap-3">
       <h2 id="time-off-title" className="text-xl font-bold">
-        Time off
+        {t('availability.timeOff.title')}
       </h2>
-      {periods.length === 0 && <p className="text-[0.9375rem] text-stone">No time off planned.</p>}
+      {periods.length === 0 && (
+        <p className="text-[0.9375rem] text-stone">{t('availability.timeOff.none')}</p>
+      )}
       {periods.map((period, index) => {
         const first = index === 0
         return (
@@ -101,12 +107,12 @@ export default function TimeOffCard({ periods, onChange }) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{period.label}</p>
-              <p className={cn('text-small', first ? 'text-mist' : 'text-muted')}>{describe(period)}</p>
+              <p className={cn('text-small', first ? 'text-mist' : 'text-muted')}>{describe(period, t)}</p>
             </div>
             <button
               type="button"
               onClick={() => onChange(periods.filter((_, i) => i !== index))}
-              aria-label={`Remove ${period.label}`}
+              aria-label={t('availability.timeOff.remove', { label: period.label })}
               className={cn(
                 'flex size-11 shrink-0 items-center justify-center rounded-xl border',
                 first ? 'border-bone/25 hover:bg-bone/10' : 'border-line hover:border-ink',

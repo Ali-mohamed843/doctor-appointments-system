@@ -1,4 +1,4 @@
-const locale = 'en-GB'
+import i18n, { currentLocale } from '@/i18n'
 
 export function toISODate(date) {
   const year = date.getFullYear()
@@ -28,37 +28,39 @@ export function daysBetween(fromISO, toISO) {
 
 function format(value, options) {
   const date = typeof value === 'string' ? parseISODate(value) : value
-  return new Intl.DateTimeFormat(locale, options).format(date)
+  return new Intl.DateTimeFormat(currentLocale(), options).format(date)
 }
 
 export const formatWeekdayShort = (value) => format(value, { weekday: 'short' })
+export const formatWeekday = (index, weekday = 'long') => format(new Date(2023, 0, 1 + index), { weekday })
 export const formatMonthShort = (value) => format(value, { month: 'short' }).toUpperCase()
 export const formatDayNumber = (value) => format(value, { day: 'numeric' })
 export const formatLongDate = (value) =>
   format(value, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 export const formatDayMonth = (value) => format(value, { weekday: 'long', day: 'numeric', month: 'long' })
+export const formatDayMonthShort = (value) => format(value, { day: 'numeric', month: 'short' })
 export const formatShortDate = (value) => format(value, { day: '2-digit', month: 'short', year: 'numeric' })
 export const formatMonthYear = (value) => format(value, { month: 'long', year: 'numeric' })
 
 export function formatRelativeDay(value) {
   const offset = daysBetween(today(), value)
-  if (offset === 0) return 'Today'
-  if (offset === 1) return 'Tomorrow'
+  if (offset === 0) return i18n.t('common.dates.today')
+  if (offset === 1) return i18n.t('common.dates.tomorrow')
   if (offset > 1 && offset < 7) return formatWeekdayShort(value)
   return format(value, { day: 'numeric', month: 'short' })
 }
 
 export function describeDistance(value) {
   const offset = daysBetween(today(), value)
-  if (offset === 0) return 'today'
-  if (offset === 1) return 'tomorrow'
-  if (offset > 1) return `in ${offset} days`
+  if (offset === 0) return i18n.t('common.dates.todayInline')
+  if (offset === 1) return i18n.t('common.dates.tomorrowInline')
+  if (offset > 1) return i18n.t('common.dates.inDays', { count: offset })
   return format(value, { day: 'numeric', month: 'short' })
 }
 
 export function greeting(date = new Date()) {
   const hour = date.getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
+  if (hour < 12) return i18n.t('common.greeting.morning')
+  if (hour < 18) return i18n.t('common.greeting.afternoon')
+  return i18n.t('common.greeting.evening')
 }

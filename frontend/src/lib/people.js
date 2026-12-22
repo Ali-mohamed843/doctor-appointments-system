@@ -1,3 +1,5 @@
+import i18n from '@/i18n'
+
 const TONES = [
   'bg-ember-soft text-ember-ink',
   'bg-honey text-honey-ink',
@@ -13,7 +15,7 @@ export function fullName(person) {
 }
 
 export function doctorName(person) {
-  return person ? `Dr. ${fullName(person)}` : ''
+  return person ? i18n.t('common.doctorName', { name: fullName(person) }) : ''
 }
 
 export function displayName(user) {
@@ -21,7 +23,7 @@ export function displayName(user) {
 }
 
 export function initials(person) {
-  return `${person?.firstName?.[0] ?? ''}${person?.lastName?.[0] ?? ''}`.toUpperCase()
+  return [person?.firstName?.[0], person?.lastName?.[0]].filter(Boolean).join('\u200c').toUpperCase()
 }
 
 export function toneFor(seed = '') {

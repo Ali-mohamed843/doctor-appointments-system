@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { useNavigation } from 'react-router'
 import { selectBusy } from '@/lib/busy'
@@ -9,11 +10,12 @@ const SHOW_AFTER_MS = 150
 const STAY_AT_LEAST_MS = 400
 
 const LABELS = {
-  loading: 'Loading…',
-  saving: 'Saving…',
+  loading: 'common.status.loadingMore',
+  saving: 'common.status.saving',
 }
 
 export default function BusyIndicator() {
+  const { t } = useTranslation()
   const requestState = useSelector(selectBusy)
   const navigation = useNavigation()
   const busy = requestState ?? (navigation.state === 'idle' ? null : 'loading')
@@ -34,14 +36,14 @@ export default function BusyIndicator() {
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-0 z-[60]">
       <div
         className={cn(
-          'h-[3px] origin-left bg-ember transition-transform duration-500 ease-out',
+          'h-[3px] origin-left bg-ember transition-transform duration-500 ease-out rtl:origin-right',
           shown ? 'scale-x-100 animate-pulse' : 'scale-x-0',
         )}
       />
       {shown && (
-        <div className="absolute top-4 right-4 flex animate-rise items-center gap-2.5 rounded-full bg-ink py-2 pr-4 pl-2.5 text-sm font-semibold text-bone shadow-float">
-          <Spinner size={20} label={LABELS[shown.kind]} className="text-bone" />
-          {LABELS[shown.kind]}
+        <div className="absolute end-4 top-4 flex animate-rise items-center gap-2.5 rounded-full bg-ink py-2 ps-2.5 pe-4 text-sm font-semibold text-bone shadow-float">
+          <Spinner size={20} label={t(LABELS[shown.kind])} className="text-bone" />
+          {t(LABELS[shown.kind])}
         </div>
       )}
     </div>

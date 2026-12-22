@@ -17,7 +17,7 @@ export default function Switch({ checked, onChange, label, disabled }) {
       <span
         className={cn(
           'size-[22px] rounded-full bg-bone transition-transform duration-250 ease-in-out',
-          checked && 'translate-x-5',
+          checked && 'translate-x-5 rtl:-translate-x-5',
         )}
       />
     </button>

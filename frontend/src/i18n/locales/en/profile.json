@@ -1,0 +1,50 @@
+{
+  "saved": "Profile saved.",
+  "fields": {
+    "phone": "Phone",
+    "birth": "Date of birth",
+    "gender": "Gender",
+    "genderNone": "Prefer not to say",
+    "female": "Female",
+    "male": "Male",
+    "years": "Years of experience",
+    "fee": "Fee per visit (EGP)",
+    "clinic": "Clinic name",
+    "location": "Location",
+    "locationExample": "e.g. Nasr City, Cairo",
+    "bio": "Bio",
+    "bioHint": "Patients see this on your profile.",
+    "emailHint": "Contact support to change your email"
+  },
+  "patient": {
+    "title": "Your profile",
+    "description": "Keep your details up to date so doctors can reach you.",
+    "section": "Personal details",
+    "sectionHint": "Doctors see these when you book a visit.",
+    "since": "Patient since {{date}}"
+  },
+  "doctor": {
+    "eyebrow": "Your public page",
+    "title": "Profile",
+    "description": "This is what patients see when they choose a doctor.",
+    "contact": "Contact",
+    "contactHint": "How the clinic and admins reach you.",
+    "practice": "Practice",
+    "practiceHint": "Patients compare these when they choose a doctor.",
+    "experience": "Experience",
+    "years_one": "{{count}} yr",
+    "years_other": "{{count}} yrs",
+    "fee": "Visit fee",
+    "status": "Account status",
+    "reviewing": "An admin is reviewing your profile. Patients can book you once it is approved."
+  },
+  "password": {
+    "title": "Password",
+    "description": "Signing in elsewhere ends after you change it.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "submit": "Update password",
+    "updated": "Password updated."
+  }
+}

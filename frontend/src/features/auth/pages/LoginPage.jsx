@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -10,6 +11,7 @@ import { ROLE_HOME } from '../session'
 import AuthHeading from '../components/AuthHeading'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const notify = useToast()
@@ -31,14 +33,14 @@ export default function LoginPage() {
 
   const resendLink = async () => {
     await resend(getValues('email'))
-    notify('A new confirmation link is on its way.')
+    notify(t('auth.login.resent'))
   }
 
   const unverified = error?.data?.code === 'EMAIL_NOT_VERIFIED'
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
-      <AuthHeading title="Welcome back" />
+      <AuthHeading title={t('auth.login.title')} />
 
       {error && (
         <Alert tone={unverified ? 'warning' : 'error'}>
@@ -50,14 +52,14 @@ export default function LoginPage() {
               disabled={resending}
               className="mt-1 font-bold underline"
             >
-              Send a new confirmation link
+              {t('auth.login.resend')}
             </button>
           )}
         </Alert>
       )}
 
       <TextField
-        label="Email"
+        label={t('auth.fields.email')}
         type="email"
         autoComplete="email"
         placeholder="you@example.com"
@@ -66,19 +68,19 @@ export default function LoginPage() {
       />
       <div className="relative">
         <TextField
-          label="Password"
+          label={t('auth.fields.password')}
           type="password"
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}
         />
-        <Link to="/forgot-password" className="absolute top-0 right-0 text-sm font-medium">
-          Forgot password?
+        <Link to="/forgot-password" className="absolute end-0 top-0 text-sm font-medium">
+          {t('auth.login.forgot')}
         </Link>
       </div>
 
       <Button type="submit" size="xl" block loading={isLoading}>
-        Sign in
+        {t('auth.signIn')}
       </Button>
     </form>
   )

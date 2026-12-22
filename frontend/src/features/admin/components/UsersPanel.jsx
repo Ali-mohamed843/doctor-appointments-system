@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { useDebouncedValue } from '@/lib/hooks'
@@ -19,23 +20,23 @@ import DoctorFormModal from './DoctorFormModal'
 import UsersTable from './UsersTable'
 
 const FILTERS = {
-  all: { label: 'All', params: {} },
-  doctor: { label: 'Doctors', params: { role: 'doctor' } },
-  patient: { label: 'Patients', params: { role: 'patient' } },
-  pending: { label: 'Waiting', params: { role: 'doctor', status: 'pending' } },
-  blocked: { label: 'Blocked', params: { status: 'blocked' } },
+  all: {},
+  doctor: { role: 'doctor' },
+  patient: { role: 'patient' },
+  pending: { role: 'doctor', status: 'pending' },
+  blocked: { status: 'blocked' },
 }
 
-const STATUS_MESSAGES = { active: 'Account is active.', blocked: 'Account blocked.' }
-
-function statusMessage(user, status) {
+function statusMessage(user, status, t) {
+  const active = status === 'active'
   if (user.status === 'pending') {
-    return `${displayName(user)} ${status === 'active' ? 'approved' : 'rejected'}.`
+    return t(active ? 'admin.approvals.approved' : 'admin.approvals.rejected', { name: displayName(user) })
   }
-  return STATUS_MESSAGES[status]
+  return active ? t('admin.users.nowActive') : t('admin.users.nowBlocked')
 }
 
 export default function UsersPanel({ full = false, counts = {} }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -49,7 +50,7 @@ export default function UsersPanel({ full = false, counts = {} }) {
   if (paging.key !== listKey) setPaging({ key: listKey, page: 1 })
 
   const { data, isLoading, isFetching, error, refetch } = useGetUsersQuery({
-    ...FILTERS[filter].params,
+    ...FILTERS[filter],
     ...(q && { q }),
     page,
   })
@@ -66,7 +67,7 @@ export default function UsersPanel({ full = false, counts = {} }) {
   const changeStatus = async (user, status) => {
     const result = await setStatus({ id: user.id, status })
     notify(
-      result.error ? errorMessage(result.error) : statusMessage(user, status),
+      result.error ? errorMessage(result.error) : statusMessage(user, status, t),
       result.error ? 'error' : 'success',
     )
   }
@@ -74,35 +75,38 @@ export default function UsersPanel({ full = false, counts = {} }) {
   const confirmDelete = async () => {
     const result = await deleteUser(toDelete.id)
     setToDelete(null)
-    notify(result.error ? errorMessage(result.error) : 'User deleted.', result.error ? 'error' : 'success')
+    notify(
+      result.error ? errorMessage(result.error) : t('admin.users.deleted'),
+      result.error ? 'error' : 'success',
+    )
   }
 
   return (
     <section
       ref={section}
       id="users"
-      aria-label="Users"
+      aria-label={t('admin.users.title')}
       className="flex min-w-0 scroll-mt-24 flex-col gap-4 lg:scroll-mt-6"
     >
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
           variant="compact"
-          label="Filter users"
+          label={t('admin.users.filter')}
           value={filter}
           onChange={setFilter}
-          options={Object.entries(FILTERS)
-            .filter(([value]) => full || value !== 'blocked')
-            .map(([value, option]) => ({ value, label: option.label, count: counts[value] }))}
+          options={Object.keys(FILTERS)
+            .filter((value) => full || value !== 'blocked')
+            .map((value) => ({ value, label: t(`admin.users.filters.${value}`), count: counts[value] }))}
         />
         {full && (
           <label className="flex min-h-12 flex-[1_1_15rem] items-center gap-2 rounded-control border border-line bg-paper px-3.5 focus-within:border-ink">
             <SearchIcon size={16} className="text-muted" />
-            <span className="sr-only">Search users</span>
+            <span className="sr-only">{t('admin.users.search')}</span>
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name or email"
+              placeholder={t('admin.users.placeholder')}
               className="min-w-0 flex-1 bg-transparent text-[0.9375rem] font-medium outline-none placeholder:text-faint"
             />
           </label>
@@ -112,9 +116,9 @@ export default function UsersPanel({ full = false, counts = {} }) {
             variant="accent"
             size="lg"
             onClick={() => setDoctorModal({ mode: 'create' })}
-            className="ml-auto rounded-control"
+            className="ms-auto rounded-control"
           >
-            + Add doctor
+            {t('admin.users.addDoctor')}
           </Button>
         )}
       </div>
@@ -135,10 +139,14 @@ export default function UsersPanel({ full = false, counts = {} }) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted" aria-live="polite">
-              Showing {firstRow}–{firstRow + users.length - 1} of {data.total}
+              {t('admin.users.showing', {
+                from: firstRow,
+                to: firstRow + users.length - 1,
+                total: data.total,
+              })}
             </p>
             <Pagination
-              label="Users pages"
+              label={t('admin.users.pages')}
               page={Math.min(page, data.pageCount)}
               pageCount={data.pageCount}
               onChange={goToPage}
@@ -146,23 +154,23 @@ export default function UsersPanel({ full = false, counts = {} }) {
           </div>
         </>
       ) : (
-        <EmptyState title="No users here" description="Try another filter or search." />
+        <EmptyState title={t('admin.users.emptyTitle')} description={t('admin.users.emptyText')} />
       )}
       <DoctorFormModal state={doctorModal} onClose={() => setDoctorModal(null)} />
       <Modal
         open={Boolean(toDelete)}
         onClose={() => setToDelete(null)}
-        title="Delete this user?"
+        title={t('admin.users.deleteTitle')}
         description={
-          toDelete && `${displayName(toDelete)} (${toDelete.email}) will be removed. This cannot be undone.`
+          toDelete && t('admin.users.deleteText', { name: displayName(toDelete), email: toDelete.email })
         }
       >
         <div className="flex justify-end gap-2.5">
           <Button variant="outline" onClick={() => setToDelete(null)}>
-            Keep user
+            {t('admin.users.keep')}
           </Button>
           <Button variant="danger" loading={deleting} onClick={confirmDelete}>
-            Delete user
+            {t('admin.users.delete')}
           </Button>
         </div>
       </Modal>

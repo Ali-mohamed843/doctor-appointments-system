@@ -1,0 +1,27 @@
+{
+  "names": {
+    "Cardiology": "Cardiology",
+    "Dermatology": "Dermatology",
+    "Pediatrics": "Pediatrics",
+    "Neurology": "Neurology",
+    "Dentistry": "Dentistry",
+    "Orthopedics": "Orthopedics",
+    "Ophthalmology": "Ophthalmology",
+    "Psychiatry": "Psychiatry",
+    "Gynecology": "Gynecology",
+    "Urology": "Urology",
+    "Oncology": "Oncology",
+    "Internal Medicine": "Internal Medicine",
+    "General Surgery": "General Surgery",
+    "ENT": "ENT",
+    "No specialty": "No specialty"
+  },
+  "descriptions": {
+    "Heart & vessels": "Heart & vessels",
+    "Skin, hair & nails": "Skin, hair & nails",
+    "Kids & newborns": "Kids & newborns",
+    "Brain & nerves": "Brain & nerves",
+    "Teeth & gums": "Teeth & gums",
+    "Bones & joints": "Bones & joints"
+  }
+}

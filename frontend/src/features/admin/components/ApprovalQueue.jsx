@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { joinDetails, specialtyName } from '@/i18n'
 import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { formatShortDate } from '@/lib/dates'
@@ -8,6 +10,7 @@ import { Avatar, Button, LoadError, PageLoader } from '@/components/ui'
 import { useGetUsersQuery, useSetUserStatusMutation } from '../adminApi'
 
 export default function ApprovalQueue({ className }) {
+  const { t } = useTranslation()
   const notify = useToast()
   const { data, isLoading, error, refetch } = useGetUsersQuery({
     role: 'doctor',
@@ -19,7 +22,9 @@ export default function ApprovalQueue({ className }) {
 
   const decide = async (user, status) => {
     const result = await setStatus({ id: user.id, status })
-    const message = `${displayName(user)} ${status === 'active' ? 'approved' : 'rejected'}.`
+    const message = t(status === 'active' ? 'admin.approvals.approved' : 'admin.approvals.rejected', {
+      name: displayName(user),
+    })
     notify(result.error ? errorMessage(result.error) : message, result.error ? 'error' : 'success')
   }
 
@@ -27,10 +32,10 @@ export default function ApprovalQueue({ className }) {
     <section aria-labelledby="approvals" className={cn('flex min-w-0 flex-col gap-3', className)}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="approvals" className="text-xl font-bold">
-          Waiting for approval
+          {t('admin.approvals.title')}
         </h2>
         <Link to="/admin/users" className="text-sm font-semibold underline underline-offset-4">
-          All users
+          {t('admin.approvals.allUsers')}
         </Link>
       </div>
       {isLoading ? (
@@ -48,18 +53,19 @@ export default function ApprovalQueue({ className }) {
               <Avatar person={user} size="sm" tone="bg-honey text-honey-ink" className="size-11" />
               <div className="min-w-0 flex-[1_1_10rem]">
                 <p className="truncate font-bold">{displayName(user)}</p>
-                <p className="truncate text-small text-muted">
-                  {[user.detail, `joined ${formatShortDate(new Date(user.createdAt))}`]
-                    .filter(Boolean)
-                    .join(' · ')}
+                <p className="truncate text-small text-muted rtl:whitespace-normal">
+                  {joinDetails([
+                    specialtyName(user.detail),
+                    t('admin.approvals.joined', { date: formatShortDate(new Date(user.createdAt)) }),
+                  ])}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Button disabled={busy} onClick={() => decide(user, 'active')}>
-                  Approve
+                  {t('admin.approvals.approve')}
                 </Button>
                 <Button variant="outline" disabled={busy} onClick={() => decide(user, 'blocked')}>
-                  Reject
+                  {t('admin.approvals.reject')}
                 </Button>
               </div>
             </article>
@@ -67,7 +73,7 @@ export default function ApprovalQueue({ className }) {
         })
       ) : (
         <div className="animate-slide rounded-[22px] bg-ember p-5 font-bold">
-          Queue is clear. Approved doctors can now take bookings.
+          {t('admin.approvals.clear')}
         </div>
       )}
     </section>

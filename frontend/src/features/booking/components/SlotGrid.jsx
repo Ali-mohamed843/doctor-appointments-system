@@ -1,16 +1,23 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 
 export default function SlotGrid({ slots, selected, onSelect, currentTime }) {
+  const { t } = useTranslation()
+
   if (!slots.length) {
     return (
       <p className="rounded-[18px] border border-dashed border-mist px-4 py-6 text-center text-sm text-stone">
-        No more open times on this day. Try another date.
+        {t('booking.noTimes')}
       </p>
     )
   }
 
   return (
-    <div role="group" aria-label="Time" className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
+    <div
+      role="group"
+      aria-label={t('booking.time')}
+      className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2"
+    >
       {slots.map((slot) => {
         const active = slot.time === selected
         const taken = !slot.available
@@ -21,7 +28,9 @@ export default function SlotGrid({ slots, selected, onSelect, currentTime }) {
             type="button"
             disabled={taken}
             aria-pressed={active}
-            aria-label={`${slot.time}${taken ? ', booked' : ''}${current ? ', your current time' : ''}`}
+            aria-label={[slot.time, taken && t('booking.booked'), current && t('booking.currentTime')]
+              .filter(Boolean)
+              .join(t('common.comma'))}
             onClick={() => onSelect(slot.time)}
             className={cn(
               'min-h-12 nudge rounded-control border text-[0.9375rem] font-semibold transition-colors',

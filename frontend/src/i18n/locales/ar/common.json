@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "title": "CareSlot",
+    "description": "ابحث عن طبيب متخصص موثوق، وشاهد المواعيد المتاحة فعلًا، واحجز في أقل من دقيقة."
+  },
+  "language": {
+    "switch": "تغيير اللغة"
+  },
+  "actions": {
+    "tryAgain": "حاول مرة أخرى",
+    "close": "إغلاق",
+    "saveChanges": "حفظ التغييرات",
+    "cancel": "إلغاء",
+    "backHome": "العودة إلى الرئيسية",
+    "logOut": "تسجيل الخروج",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
+  },
+  "status": {
+    "loading": "جارٍ التحميل",
+    "loadingMore": "جارٍ التحميل…",
+    "saving": "جارٍ الحفظ…",
+    "session": "جارٍ التحقق من جلستك"
+  },
+  "optional": "(اختياري)",
+  "choose": "اختر…",
+  "logoHome": "الصفحة الرئيسية لـ CareSlot",
+  "none": "—",
+  "doctorName": "د. {{name}}",
+  "price": "{{amount}} جنيه",
+  "new": "جديد",
+  "newDoctor": "جديد على CareSlot",
+  "errors": {
+    "load": "تعذّر تحميل البيانات الآن.",
+    "generic": "حدث خطأ ما. حاول مرة أخرى.",
+    "network": "تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت."
+  },
+  "pagination": {
+    "label": "الصفحات",
+    "previous": "→ السابق",
+    "next": "التالي ←",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "page": "صفحة {{page}}",
+    "position": "{{page}} من {{total}}"
+  },
+  "dates": {
+    "today": "اليوم",
+    "tomorrow": "غدًا",
+    "todayInline": "اليوم",
+    "tomorrowInline": "غدًا",
+    "inDays_zero": "اليوم",
+    "inDays_one": "بعد يوم واحد",
+    "inDays_two": "بعد يومين",
+    "inDays_few": "بعد {{count}} أيام",
+    "inDays_many": "بعد {{count}} يومًا",
+    "inDays_other": "بعد {{count}} يوم"
+  },
+  "greeting": {
+    "morning": "صباح الخير",
+    "afternoon": "مساء الخير",
+    "evening": "مساء الخير"
+  },
+  "appointmentStatus": {
+    "pending": {
+      "label": "قيد الانتظار",
+      "meaning": "في انتظار رد الطبيب"
+    },
+    "confirmed": {
+      "label": "مؤكد",
+      "meaning": "تم تأكيد حجزك"
+    },
+    "completed": {
+      "label": "مكتمل",
+      "meaning": "تمت الزيارة"
+    },
+    "cancelled": {
+      "label": "ملغي",
+      "meaning": "ألغيته أنت أو الطبيب"
+    },
+    "rejected": {
+      "label": "مرفوض",
+      "meaning": "لم يتمكن الطبيب من قبوله"
+    }
+  },
+  "userStatus": {
+    "pending": "بانتظار الموافقة",
+    "active": "نشط",
+    "blocked": "محظور"
+  },
+  "roles": {
+    "patient": "مريض",
+    "doctor": "طبيب",
+    "admin": "مشرف"
+  },
+  "nav": {
+    "main": "القائمة الرئيسية",
+    "findDoctor": "ابحث عن طبيب",
+    "specialties": "التخصصات",
+    "how": "كيف يعمل",
+    "forDoctors": "للأطباء",
+    "visits": "زياراتي",
+    "signIn": "تسجيل الدخول",
+    "book": "احجز زيارة",
+    "workspace": "لوحة التحكم",
+    "account": "حسابك",
+    "profile": "ملفي الشخصي"
+  },
+  "workspace": {
+    "label": "لوحة التحكم",
+    "fullAccess": "صلاحيات كاملة",
+    "today": "اليوم",
+    "appointments": "المواعيد",
+    "availability": "أوقات العمل",
+    "profile": "الملف الشخصي",
+    "overview": "نظرة عامة",
+    "users": "المستخدمون",
+    "specialties": "التخصصات",
+    "settings": "الإعدادات"
+  },
+  "notFound": {
+    "code": "خطأ 404",
+    "broke": "حدث عطل",
+    "titleStart": "هذه الصفحة ليست في",
+    "titleAccent": "جدول المواعيد",
+    "description": "قد يكون الرابط غير صحيح أو أن الصفحة نُقلت.",
+    "routeTitle": "الصفحة غير موجودة",
+    "routeDescription": "الصفحة التي تبحث عنها غير موجودة.",
+    "errorTitle": "حدث خطأ ما",
+    "errorDescription": "أعد تحميل الصفحة أو عد إلى الرئيسية."
+  },
+  "comma": "، "
+}

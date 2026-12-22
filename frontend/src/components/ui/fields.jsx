@@ -1,4 +1,6 @@
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import { translateFieldError } from '@/i18n'
 import { cn } from '@/lib/cn'
 
 const CONTROL_SIZES = {
@@ -16,16 +18,18 @@ function controlClass(error, extra, size = 'md') {
 }
 
 function FieldShell({ id, label, hint, error, optional, hideLabel, className, size, children }) {
+  const { t } = useTranslation()
+
   return (
     <div className={cn('flex flex-col gap-1.5', size === 'sm' && 'short:gap-1', className)}>
       <label htmlFor={id} className={cn('text-sm font-semibold', hideLabel && 'sr-only')}>
         {label}
-        {optional && <span className="font-medium text-muted"> (optional)</span>}
+        {optional && <span className="font-medium text-muted"> {t('common.optional')}</span>}
       </label>
       {children}
       {error ? (
         <p id={`${id}-error`} className="text-small font-medium text-rose-700">
-          {error}
+          {translateFieldError(error)}
         </p>
       ) : (
         hint && (
@@ -37,6 +41,8 @@ function FieldShell({ id, label, hint, error, optional, hideLabel, className, si
     </div>
   )
 }
+
+const LTR_TYPES = new Set(['email', 'password', 'tel', 'time'])
 
 function describedBy(id, error, hint) {
   if (error) return `${id}-error`
@@ -53,16 +59,19 @@ export function TextField({
   className,
   inputClassName,
   size,
+  dir,
   ...props
 }) {
   const id = useId()
+  const direction = dir ?? (LTR_TYPES.has(props.type) ? 'ltr' : undefined)
   return (
     <FieldShell {...{ id, label, hint, error, optional, hideLabel, className, size }}>
       <input
         id={id}
+        dir={direction}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, error, hint)}
-        className={controlClass(error, inputClassName, size)}
+        className={controlClass(error, cn(direction === 'ltr' && 'rtl:text-right', inputClassName), size)}
         {...props}
       />
     </FieldShell>

@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { formatMonthYear } from '@/lib/dates'
-import { APPOINTMENT_STATUS, STATUS_LEGEND } from '@/lib/status'
+import { STATUS_LEGEND } from '@/lib/status'
 import { Panel } from '@/components/ui'
 
 const BAR = {
@@ -13,19 +14,22 @@ const BAR = {
 const ORDER = ['completed', 'confirmed', 'pending', 'cancelled']
 
 export default function AppointmentsBreakdown({ stats, className }) {
+  const { t } = useTranslation()
+  const statusLabel = (key) => t(`common.appointmentStatus.${key}.label`)
   const total = stats?.monthAppointments ?? 0
   const counts = stats?.byStatus ?? {}
-  const label = STATUS_LEGEND.map((key) => `${APPOINTMENT_STATUS[key].label} ${counts[key] ?? 0}`).join(', ')
+  const label = STATUS_LEGEND.map((key) => `${statusLabel(key)} ${counts[key] ?? 0}`).join(t('common.comma'))
   const share = (key) => (total ? Math.round(((counts[key] ?? 0) / total) * 100) : 0)
 
   return (
     <Panel aria-labelledby="by-status" className={cn('flex min-w-0 flex-col gap-4.5 p-6', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="by-status" className="text-xl font-bold">
-          By status
+          {t('admin.breakdown.title')}
         </h2>
         <span className="text-small text-muted">
-          {stats ? formatMonthYear(`${stats.month}-01`) : '…'} · {total} total
+          {stats ? formatMonthYear(`${stats.month}-01`) : '…'} ·{' '}
+          {t('admin.breakdown.total', { count: total })}
         </span>
       </div>
       <div role="img" aria-label={label} className="flex h-9 gap-0.5 overflow-hidden rounded-[10px] bg-sand">
@@ -33,7 +37,7 @@ export default function AppointmentsBreakdown({ stats, className }) {
           ORDER.map((key) => (
             <span
               key={key}
-              className={cn('origin-left animate-grow-x', BAR[key])}
+              className={cn('origin-left animate-grow-x rtl:origin-right', BAR[key])}
               style={{ flex: counts[key] ?? 0 }}
             />
           ))}
@@ -41,26 +45,26 @@ export default function AppointmentsBreakdown({ stats, className }) {
       <table className="w-full border-separate border-spacing-0 text-[0.9375rem]">
         <thead>
           <tr>
-            <th scope="col" className="w-3/5 pb-2 text-left text-xs font-semibold text-muted">
-              Status
+            <th scope="col" className="w-3/5 pb-2 text-start text-xs font-semibold text-muted">
+              {t('admin.breakdown.status')}
             </th>
-            <th scope="col" className="w-1/5 pb-2 text-right text-xs font-semibold text-muted">
-              Count
+            <th scope="col" className="w-1/5 pb-2 text-end text-xs font-semibold text-muted">
+              {t('admin.breakdown.count')}
             </th>
-            <th scope="col" className="w-1/5 pb-2 text-right text-xs font-semibold text-muted">
-              Share
+            <th scope="col" className="w-1/5 pb-2 text-end text-xs font-semibold text-muted">
+              {t('admin.breakdown.share')}
             </th>
           </tr>
         </thead>
         <tbody>
           {ORDER.map((key) => (
             <tr key={key}>
-              <th scope="row" className="border-t border-sand py-2 text-left font-medium">
-                <span className={cn('mr-2 inline-block size-2.5 rounded-[3px]', BAR[key])} />
-                {APPOINTMENT_STATUS[key].label}
+              <th scope="row" className="border-t border-sand py-2 text-start font-medium">
+                <span className={cn('me-2 inline-block size-2.5 rounded-[3px]', BAR[key])} />
+                {statusLabel(key)}
               </th>
-              <td className="border-t border-sand py-2 text-right font-bold">{counts[key] ?? 0}</td>
-              <td className="border-t border-sand py-2 text-right text-stone">{share(key)}%</td>
+              <td className="border-t border-sand py-2 text-end font-bold">{counts[key] ?? 0}</td>
+              <td className="border-t border-sand py-2 text-end text-stone">{share(key)}%</td>
             </tr>
           ))}
         </tbody>

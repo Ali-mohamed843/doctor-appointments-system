@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useSearchParams } from 'react-router'
+import { specialtyName } from '@/i18n'
 import { errorMessage } from '@/lib/api'
 import { applyServerErrors } from '@/lib/forms'
 import { useToast } from '@/lib/toast'
@@ -16,6 +18,7 @@ import ResultPanel from '../components/ResultPanel'
 import RoleCard from '../components/RoleCard'
 
 export default function RegisterPage() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const [sentTo, setSentTo] = useState(null)
   const notify = useToast()
@@ -60,11 +63,11 @@ export default function RegisterPage() {
     return (
       <ResultPanel
         icon={MailIcon}
-        title="Check your inbox"
+        title={t('auth.inbox')}
         actions={
           <>
             <Button to="/login" size="lg">
-              Go to sign in
+              {t('auth.register.goToSignIn')}
             </Button>
             <Button
               variant="outline"
@@ -72,21 +75,24 @@ export default function RegisterPage() {
               loading={resending}
               onClick={async () => {
                 await resend(sentTo.email)
-                notify('We sent the link again.')
+                notify(t('auth.register.resent'))
               }}
             >
-              Resend email
+              {t('auth.register.resend')}
             </Button>
           </>
         }
       >
         <p>
-          We sent a confirmation link to <strong className="text-ink">{sentTo.email}</strong>. Click it to
-          activate your {sentTo.role} account.
+          <Trans
+            i18nKey={sentTo.role === 'doctor' ? 'auth.register.sentDoctor' : 'auth.register.sentPatient'}
+            values={{ email: sentTo.email }}
+            components={{ strong: <strong dir="ltr" className="text-ink" /> }}
+          />
         </p>
         {sentTo.role === 'doctor' && (
           <p className="rounded-[18px] bg-honey px-4.5 py-3.5 text-sm font-semibold text-honey-ink">
-            After you confirm, an admin reviews your profile before patients can book you.
+            {t('auth.register.review')}
           </p>
         )}
       </ResultPanel>
@@ -95,30 +101,38 @@ export default function RegisterPage() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5 short:gap-2.5">
-      <AuthHeading title="Create your account" compact />
+      <AuthHeading title={t('auth.register.title')} compact />
 
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
 
       <div role="radiogroup" aria-labelledby="role-label">
         <span id="role-label" className="sr-only">
-          I am a
+          {t('auth.register.role')}
         </span>
         <div className="grid grid-cols-2 gap-2.5">
-          <RoleCard selected={!isDoctor} onSelect={() => setValue('role', 'patient')} title="Patient" />
-          <RoleCard selected={isDoctor} onSelect={() => setValue('role', 'doctor')} title="Doctor" />
+          <RoleCard
+            selected={!isDoctor}
+            onSelect={() => setValue('role', 'patient')}
+            title={t('common.roles.patient')}
+          />
+          <RoleCard
+            selected={isDoctor}
+            onSelect={() => setValue('role', 'doctor')}
+            title={t('common.roles.doctor')}
+          />
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label="First name"
+          label={t('auth.fields.firstName')}
           size="sm"
           autoComplete="given-name"
           error={errors.firstName?.message}
           {...register('firstName')}
         />
         <TextField
-          label="Last name"
+          label={t('auth.fields.lastName')}
           size="sm"
           autoComplete="family-name"
           error={errors.lastName?.message}
@@ -129,21 +143,22 @@ export default function RegisterPage() {
       {isDoctor && (
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
-            label="Specialty"
+            label={t('auth.fields.specialty')}
             size="sm"
             error={errors.specialtyId?.message}
             {...register('specialtyId')}
           >
-            <option value="">Choose…</option>
+            <option value="">{t('common.choose')}</option>
             {specialties.map((specialty) => (
               <option key={specialty.id} value={specialty.id}>
-                {specialty.name}
+                {specialtyName(specialty)}
               </option>
             ))}
           </SelectField>
           <TextField
-            label="License number"
+            label={t('auth.fields.license')}
             size="sm"
+            dir="ltr"
             placeholder="EG-000000"
             error={errors.licenseNumber?.message}
             {...register('licenseNumber')}
@@ -152,7 +167,7 @@ export default function RegisterPage() {
       )}
 
       <TextField
-        label="Email"
+        label={t('auth.fields.email')}
         type="email"
         size="sm"
         autoComplete="email"
@@ -161,7 +176,7 @@ export default function RegisterPage() {
       />
       <div className="flex flex-col gap-2 short:gap-1.5">
         <TextField
-          label="Password"
+          label={t('auth.fields.password')}
           type="password"
           size="sm"
           autoComplete="new-password"
@@ -172,13 +187,9 @@ export default function RegisterPage() {
       </div>
 
       <Button type="submit" size="xl" block loading={isLoading} className="short:min-h-12">
-        Create {role} account
+        {isDoctor ? t('auth.register.createDoctor') : t('auth.register.createPatient')}
       </Button>
-      <AuthFootnote>
-        {isDoctor
-          ? "We'll email you a link, then an admin approves your profile."
-          : "We'll email you a link to confirm your address."}
-      </AuthFootnote>
+      <AuthFootnote>{isDoctor ? t('auth.register.noteDoctor') : t('auth.register.notePatient')}</AuthFootnote>
     </form>
   )
 }

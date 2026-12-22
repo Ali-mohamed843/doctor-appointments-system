@@ -1,10 +1,13 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 
-export default function Spinner({ size = 20, label = 'Loading', className }) {
+export default function Spinner({ size = 20, label, className }) {
+  const { t } = useTranslation()
+
   return (
     <svg
       role="status"
-      aria-label={label}
+      aria-label={label ?? t('common.status.loading')}
       width={size}
       height={size}
       viewBox="0 0 24 24"

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useSearchParams } from 'react-router'
@@ -11,6 +12,7 @@ import PasswordStrength from '../components/PasswordStrength'
 import ResultPanel from '../components/ResultPanel'
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const [resetPassword, { isLoading, isSuccess, error }] = useResetPasswordMutation()
@@ -36,26 +38,26 @@ export default function ResetPasswordPage() {
     return (
       <ResultPanel
         icon={CheckIcon}
-        title="Password saved"
+        title={t('auth.reset.savedTitle')}
         actions={
           <Button to="/login" size="lg">
-            Sign in
+            {t('auth.signIn')}
           </Button>
         }
       >
-        <p>You can now sign in with your new password.</p>
+        <p>{t('auth.reset.saved')}</p>
       </ResultPanel>
     )
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
-      <AuthHeading title="Choose a new password" />
-      {!token && <Alert tone="error">This page needs the link from your email.</Alert>}
+      <AuthHeading title={t('auth.reset.title')} />
+      {!token && <Alert tone="error">{t('auth.reset.needsLink')}</Alert>}
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
       <div className="flex flex-col gap-2.5">
         <TextField
-          label="New password"
+          label={t('auth.fields.newPassword')}
           type="password"
           autoComplete="new-password"
           error={errors.password?.message}
@@ -64,14 +66,14 @@ export default function ResetPasswordPage() {
         <PasswordStrength value={password} />
       </div>
       <TextField
-        label="Confirm password"
+        label={t('auth.fields.confirmPassword')}
         type="password"
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />
       <Button type="submit" size="xl" block loading={isLoading} disabled={!token}>
-        Save password
+        {t('auth.reset.submit')}
       </Button>
     </form>
   )

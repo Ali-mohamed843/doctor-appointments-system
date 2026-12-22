@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { Button, EditIcon, TrashIcon } from '@/components/ui'
 
@@ -19,6 +20,7 @@ function IconAction({ label, danger, onClick, children }) {
 }
 
 export default function UserActions({ user, busy, onStatus, onEdit, onDelete }) {
+  const { t } = useTranslation()
   const pending = user.status === 'pending'
   const blocked = user.status === 'blocked'
 
@@ -27,10 +29,10 @@ export default function UserActions({ user, busy, onStatus, onEdit, onDelete }) 
       {pending ? (
         <>
           <Button size="sm" disabled={busy} onClick={() => onStatus(user, 'active')}>
-            Approve
+            {t('admin.approvals.approve')}
           </Button>
           <Button size="sm" variant="outline" disabled={busy} onClick={() => onStatus(user, 'blocked')}>
-            Reject
+            {t('admin.approvals.reject')}
           </Button>
         </>
       ) : (
@@ -40,16 +42,20 @@ export default function UserActions({ user, busy, onStatus, onEdit, onDelete }) 
           disabled={busy}
           onClick={() => onStatus(user, blocked ? 'active' : 'blocked')}
         >
-          {blocked ? 'Unblock' : 'Block'}
+          {blocked ? t('admin.users.unblock') : t('admin.users.block')}
         </Button>
       )}
       {onEdit && user.role === 'doctor' && (
-        <IconAction label={`Edit ${user.firstName}`} onClick={() => onEdit(user)}>
+        <IconAction label={t('admin.users.editNamed', { name: user.firstName })} onClick={() => onEdit(user)}>
           <EditIcon size={15} />
         </IconAction>
       )}
       {onDelete && (
-        <IconAction label={`Delete ${user.firstName}`} danger onClick={() => onDelete(user)}>
+        <IconAction
+          label={t('admin.users.deleteNamed', { name: user.firstName })}
+          danger
+          onClick={() => onDelete(user)}
+        >
           <TrashIcon size={15} />
         </IconAction>
       )}
