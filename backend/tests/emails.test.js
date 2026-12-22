@@ -36,6 +36,34 @@ describe('account emails', () => {
   })
 })
 
+describe('every email', () => {
+  test('has a plain text version with the same link and no hidden text', async () => {
+    const start = sent.length
+    await emails.sendVerificationEmail(patient, 'abc123')
+    await emails.sendDoctorApprovedEmail(patient)
+    for (const kind of ['booked', 'rescheduled', 'confirmed', 'declined']) {
+      await emails.sendAppointmentEmail(kind, visit({ doctorNote: 'Bring your ECG' }), 24)
+    }
+    for (const { html, text } of sent.slice(start)) {
+      const [, link] = html.match(/<a href="([^"]+)"/)
+      assert.ok(text.includes(link), link)
+      assert.doesNotMatch(text, /<[a-z]|&[a-z]+;|undefined|null|false/)
+      assert.doesNotMatch(html, /display:none/)
+    }
+  })
+
+  test('the plain text visit email has the full details', async () => {
+    await emails.sendAppointmentEmail(
+      'confirmed',
+      visit({ status: 'confirmed', doctorNote: 'Bring your ECG' }),
+      24,
+    )
+    for (const line of ['Doctor: Dr. Nour Hassan', 'Time: 10:30 - 11:00', 'Bring your ECG']) {
+      assert.ok(last().text.includes(line), line)
+    }
+  })
+})
+
 describe('visit emails', () => {
   test('a confirmed visit shows the doctor, date, time and place', async () => {
     await emails.sendAppointmentEmail('confirmed', visit({ status: 'confirmed' }), 24)

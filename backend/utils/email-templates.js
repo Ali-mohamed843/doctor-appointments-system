@@ -18,6 +18,11 @@ const DISPLAY_FONT = "'Bricolage Grotesque','Helvetica Neue',Helvetica,Arial,san
 const FONT_URL =
   'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Inter:wght@400;700&amp;display=swap'
 
+const REASONS = {
+  account: 'You received this email because you have a CareSlot account.',
+  visit: 'You received this email because you booked on CareSlot.',
+}
+
 const HEROES = {
   pending: { background: COLORS.honey, badge: 'Waiting for the doctor' },
   confirmed: { background: COLORS.ember, badge: 'Confirmed' },
@@ -49,7 +54,7 @@ function smallPrint(html) {
   return `<p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:${COLORS.muted}">${html}</p>`
 }
 
-function layout({ preview, hero, heroBackground, lead, body, reason }) {
+function layout({ hero, heroBackground, lead, body, reason }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -65,7 +70,6 @@ function layout({ preview, hero, heroBackground, lead, body, reason }) {
 <!--[if mso]><style>*{font-family:Arial,sans-serif !important}</style><![endif]-->
 </head>
 <body style="margin:0;padding:0;background:${COLORS.bone};font-family:${BODY_FONT};color:${COLORS.ink}">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preview)}</div>
 ${table(
   `<tr><td align="center" style="padding:32px 12px;font-family:${BODY_FONT}">${table(
     `<tr><td style="padding:0 4px 18px;font-family:${DISPLAY_FONT};font-size:27px;font-weight:800;letter-spacing:-0.05em;color:${COLORS.ink}">careslot<span style="color:${COLORS.ember}">.</span></td></tr>
@@ -80,13 +84,16 @@ ${table(
 </html>`
 }
 
+function plainText(sections) {
+  return `${sections.filter(Boolean).join('\n\n')}\n`
+}
+
 function heading(html, { color, margin }) {
   return `<h1 class="title" style="margin:${margin};font-family:${DISPLAY_FONT};font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-0.035em;color:${color}">${html}</h1>`
 }
 
 export function accountEmail({ title, accent, lead, action, href, note }) {
-  return layout({
-    preview: lead,
+  const html = layout({
     heroBackground: COLORS.ink,
     hero: heading(`${escapeHtml(title)} <span style="color:${COLORS.ember}">${escapeHtml(accent)}</span>`, {
       color: COLORS.bone,
@@ -94,8 +101,10 @@ export function accountEmail({ title, accent, lead, action, href, note }) {
     }),
     lead,
     body: `${button(action, href)}${note ? smallPrint(escapeHtml(note)) : ''}`,
-    reason: 'You received this email because you have a CareSlot account.',
+    reason: REASONS.account,
   })
+  const text = plainText([`${title} ${accent}`, lead, `${action}: ${href}`, note, REASONS.account])
+  return { html, text }
 }
 
 function visitHero({ title, view, doctorName }) {
@@ -144,12 +153,24 @@ export function appointmentEmail({ title, lead, action, href, view, doctorName, 
     : smallPrint(
         `Need to change plans? You can reschedule or cancel from <strong style="color:${COLORS.ink}">My visits</strong> up to ${Number(windowHours)} hours before your visit.`,
       )
-  return layout({
-    preview: lead,
+  const html = layout({
     heroBackground: background,
     hero: visitHero({ title, view, doctorName }),
     lead,
     body: `${visitDetails(rows)}${doctorNote(view.doctorNote)}${button(action, href)}${changeNote}`,
-    reason: 'You received this email because you booked on CareSlot.',
+    reason: REASONS.visit,
   })
+  const text = plainText([
+    title,
+    lead,
+    [...rows, ['Time', `${view.startTime} - ${view.endTime}`]]
+      .map(([label, value]) => `${label}: ${value}`)
+      .join('\n'),
+    view.doctorNote && `Note from your doctor: ${view.doctorNote}`,
+    `${action}: ${href}`,
+    !inactive &&
+      `Need to change plans? You can reschedule or cancel from My visits up to ${Number(windowHours)} hours before your visit.`,
+    REASONS.visit,
+  ])
+  return { html, text }
 }
