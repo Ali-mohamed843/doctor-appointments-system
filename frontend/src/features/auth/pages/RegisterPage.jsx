@@ -94,13 +94,13 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
-      <AuthHeading title="Create your account" />
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3.5">
+      <AuthHeading title="Create your account" compact />
 
       {error && !error.data?.errors && <Alert tone="error">{errorMessage(error)}</Alert>}
 
-      <div role="radiogroup" aria-labelledby="role-label" className="flex flex-col gap-2.5">
-        <span id="role-label" className="text-sm font-semibold">
+      <div role="radiogroup" aria-labelledby="role-label">
+        <span id="role-label" className="sr-only">
           I am a
         </span>
         <div className="grid grid-cols-2 gap-2.5">
@@ -119,32 +119,31 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <div className="grid gap-3.5 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <TextField
           label="First name"
+          size="sm"
           autoComplete="given-name"
           error={errors.firstName?.message}
           {...register('firstName')}
         />
         <TextField
           label="Last name"
+          size="sm"
           autoComplete="family-name"
           error={errors.lastName?.message}
           {...register('lastName')}
         />
       </div>
 
-      <TextField
-        label="Email"
-        type="email"
-        autoComplete="email"
-        error={errors.email?.message}
-        {...register('email')}
-      />
-
       {isDoctor && (
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          <SelectField label="Specialty" error={errors.specialtyId?.message} {...register('specialtyId')}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <SelectField
+            label="Specialty"
+            size="sm"
+            error={errors.specialtyId?.message}
+            {...register('specialtyId')}
+          >
             <option value="">Choose…</option>
             {specialties.map((specialty) => (
               <option key={specialty.id} value={specialty.id}>
@@ -154,6 +153,7 @@ export default function RegisterPage() {
           </SelectField>
           <TextField
             label="License number"
+            size="sm"
             placeholder="EG-000000"
             error={errors.licenseNumber?.message}
             {...register('licenseNumber')}
@@ -162,13 +162,24 @@ export default function RegisterPage() {
       )}
 
       <div className="flex flex-col gap-2">
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          error={errors.password?.message}
-          {...register('password')}
-        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField
+            label="Email"
+            type="email"
+            size="sm"
+            autoComplete="email"
+            error={errors.email?.message}
+            {...register('email')}
+          />
+          <TextField
+            label="Password"
+            type="password"
+            size="sm"
+            autoComplete="new-password"
+            error={errors.password?.message}
+            {...register('password')}
+          />
+        </div>
         <PasswordStrength value={password} />
       </div>
 
@@ -176,8 +187,9 @@ export default function RegisterPage() {
         Create {role} account
       </Button>
       <AuthFootnote>
-        We&apos;ll email you a link to verify your address. Doctor accounts go live after an admin approves
-        them.
+        {isDoctor
+          ? "We'll email you a link, then an admin approves your profile."
+          : "We'll email you a link to confirm your address."}
       </AuthFootnote>
     </form>
   )

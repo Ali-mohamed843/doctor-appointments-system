@@ -9,19 +9,19 @@ export default function PasswordStrength({ value = '' }) {
   const score = results.filter((result) => result.passed).length
 
   return (
-    <div className="flex flex-col gap-2.5" aria-live="polite">
+    <div className="flex flex-col gap-2" aria-live="polite">
       <div className="grid grid-cols-4 gap-1.5">
         {results.map((result, index) => (
           <span
             key={result.label}
             className={cn(
-              'h-1.5 rounded-full transition-colors duration-250',
+              'h-1 rounded-full transition-colors duration-250',
               index < score ? TONES[score] : 'bg-sand',
             )}
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-2 text-small font-semibold">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-small font-semibold">
         {results.map((result) => (
           <li
             key={result.label}
