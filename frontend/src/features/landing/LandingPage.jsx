@@ -90,25 +90,7 @@ export default function LandingPage() {
         <HeroVisual doctor={topRated[0]} />
       </section>
 
-      {specialties.length > 0 && (
-        <section
-          aria-label="Specialties strip"
-          className="overflow-hidden border-y border-line bg-paper py-7"
-        >
-          <div className="flex w-max animate-marquee gap-4 font-display text-[2.125rem] font-bold whitespace-nowrap">
-            {[0, 1].map((copy) =>
-              specialties.map((specialty) => (
-                <span key={`${copy}-${specialty.id}`} aria-hidden={copy === 1} className="flex gap-4">
-                  <span>{specialty.name}</span>
-                  <span className="text-ember">✦</span>
-                </span>
-              )),
-            )}
-          </div>
-        </section>
-      )}
-
-      <section id="specialties" className="mx-auto max-w-[77.5rem] scroll-mt-24 px-6 pt-24 pb-10">
+      <section id="specialties" className="mx-auto max-w-[77.5rem] scroll-mt-24 px-6 pt-8 pb-10">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <h2 className={`${HEADING} max-w-[40rem]`}>Pick a specialty. We&apos;ll show who&apos;s free.</h2>
           <Link to="/doctors" className="font-semibold">
