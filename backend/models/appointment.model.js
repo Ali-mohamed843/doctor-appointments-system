@@ -35,6 +35,6 @@ appointmentSchema.index(
 )
 appointmentSchema.index({ doctor: 1, date: 1, status: 1 })
 appointmentSchema.index({ patient: 1, date: 1, status: 1 })
-appointmentSchema.index({ date: 1 })
+appointmentSchema.index({ date: 1, startTime: 1 })
 
 export const Appointment = mongoose.model('Appointment', appointmentSchema)
