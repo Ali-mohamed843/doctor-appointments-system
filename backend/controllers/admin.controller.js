@@ -8,6 +8,7 @@ import { AppError, notFound } from '../utils/app-error.js'
 import { today } from '../utils/dates.js'
 import { readDoctorProfile } from '../utils/doctor-profile.js'
 import { sendDoctorApprovedEmail } from '../utils/email.js'
+import { paginate } from '../utils/pagination.js'
 import { sendData } from '../utils/response.js'
 import { getSettings } from '../utils/settings.js'
 import { EMAIL, isId, normalizeEmail, queryValue, validate } from '../utils/validation.js'
@@ -113,8 +114,13 @@ export async function listUsers(req, res, next) {
         },
       }
     }
-    const users = await User.find(filter).sort({ createdAt: -1 }).limit(500).lean()
-    sendData(res, await adminRows(users))
+    const paging = paginate(req.query, await User.countDocuments(filter))
+    const users = await User.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((paging.page - 1) * paging.pageSize)
+      .limit(paging.pageSize)
+      .lean()
+    sendData(res, { items: await adminRows(users), ...paging })
   } catch (error) {
     next(error)
   }

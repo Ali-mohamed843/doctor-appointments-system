@@ -77,8 +77,11 @@ export const adminHandlers = [
         .filter((user) => !status || user.status === status)
         .filter((user) => `${user.firstName} ${user.lastName} ${user.email}`.toLowerCase().includes(query))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map(adminRow)
-      return ok(users)
+      const pageSize = Number(params.get('pageSize')) || 10
+      const pageCount = Math.max(Math.ceil(users.length / pageSize), 1)
+      const page = Math.min(Number(params.get('page')) || 1, pageCount)
+      const items = users.slice((page - 1) * pageSize, page * pageSize).map(adminRow)
+      return ok({ items, page, pageSize, pageCount, total: users.length })
     }),
   ),
 

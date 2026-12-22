@@ -30,13 +30,63 @@ describe('admin access', () => {
 
   test('search matches first and last name together', async () => {
     const response = await api.call('/admin/users?q=ali%20moh', { token: admin.token })
-    assert.equal(response.body.data.length, 1)
+    assert.equal(response.body.data.items.length, 1)
+    assert.equal(response.body.data.total, 1)
   })
 
   test('a regex in the search box is treated as plain text', async () => {
     const response = await api.call(`/admin/users?q=${encodeURIComponent('.*')}`, { token: admin.token })
     assert.equal(response.status, 200)
-    assert.equal(response.body.data.length, 0)
+    assert.equal(response.body.data.items.length, 0)
+    assert.equal(response.body.data.pageCount, 1)
+  })
+})
+
+describe('user pages', () => {
+  const listUsers = async (query) => {
+    const response = await api.call(`/admin/users${query}`, { token: admin.token })
+    assert.equal(response.status, 200)
+    return response.body.data
+  }
+
+  test('the first page holds ten users by default', async () => {
+    const data = await listUsers('')
+    assert.equal(data.items.length, 10)
+    assert.equal(data.page, 1)
+    assert.equal(data.total, await User.countDocuments({ role: { $ne: 'admin' } }))
+    assert.equal(data.pageCount, Math.ceil(data.total / 10))
+  })
+
+  test('walking the pages returns every user once', async () => {
+    const { pageCount, total } = await listUsers('?pageSize=4')
+    const ids = []
+    for (let page = 1; page <= pageCount; page += 1) {
+      const { items } = await listUsers(`?pageSize=4&page=${page}`)
+      ids.push(...items.map((user) => user.id))
+    }
+    assert.equal(ids.length, total)
+    assert.equal(new Set(ids).size, total)
+  })
+
+  test('filters apply to the total as well as the rows', async () => {
+    const data = await listUsers('?role=doctor&status=pending&pageSize=1')
+    assert.equal(data.total, 2)
+    assert.equal(data.pageCount, 2)
+    assert.equal(data.items[0].status, 'pending')
+  })
+
+  test('a page past the end returns the last page', async () => {
+    const data = await listUsers('?page=999')
+    assert.equal(data.page, data.pageCount)
+    assert.ok(data.items.length > 0)
+  })
+
+  test('invalid values fall back to safe ones', async () => {
+    const invalid = await listUsers('?page=-3&pageSize=abc')
+    assert.equal(invalid.page, 1)
+    assert.equal(invalid.pageSize, 10)
+    const huge = await listUsers('?pageSize=100000')
+    assert.equal(huge.pageSize, 100)
   })
 })
 

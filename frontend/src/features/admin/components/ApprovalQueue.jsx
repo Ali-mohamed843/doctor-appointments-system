@@ -9,12 +9,12 @@ import { useGetUsersQuery, useSetUserStatusMutation } from '../adminApi'
 
 export default function ApprovalQueue({ className }) {
   const notify = useToast()
-  const {
-    data: waiting = [],
-    isLoading,
-    error,
-    refetch,
-  } = useGetUsersQuery({ role: 'doctor', status: 'pending' })
+  const { data, isLoading, error, refetch } = useGetUsersQuery({
+    role: 'doctor',
+    status: 'pending',
+    pageSize: 100,
+  })
+  const waiting = data?.items ?? []
   const [setStatus, { isLoading: updating, originalArgs }] = useSetUserStatusMutation()
 
   const decide = async (user, status) => {
