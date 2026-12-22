@@ -69,10 +69,6 @@ export default function LandingPage() {
     <>
       <section className="mx-auto flex max-w-[77.5rem] flex-wrap items-center gap-14 px-6 pt-18 pb-22">
         <div className="flex min-w-0 flex-[1_1_32.5rem] flex-col gap-7">
-          <span className="flex animate-rise items-center gap-2.5 self-start rounded-full border border-line bg-paper px-3.5 py-2 text-sm font-semibold">
-            <span className="size-2 animate-live rounded-full bg-ember" />
-            Live slots · no double booking
-          </span>
           <h1 className="animate-rise font-display text-[clamp(3rem,7vw,5.75rem)] leading-[0.95] font-extrabold tracking-[-0.045em] stagger-1">
             Care that fits <span className="font-medium text-ember-deep italic">your</span> calendar.
           </h1>
