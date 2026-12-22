@@ -85,6 +85,9 @@ describe('user pages', () => {
     const invalid = await listUsers('?page=-3&pageSize=abc')
     assert.equal(invalid.page, 1)
     assert.equal(invalid.pageSize, 10)
+    const farAway = await listUsers(`?page=${Number.MAX_SAFE_INTEGER}&pageSize=100`)
+    assert.equal(farAway.page, 1)
+    assert.ok(farAway.items.length > 0)
     const huge = await listUsers('?pageSize=100000')
     assert.equal(huge.pageSize, 100)
   })
@@ -188,6 +191,15 @@ describe('settings', () => {
   test('anyone can read the booking rules', async () => {
     const response = await api.call('/settings')
     assert.equal(response.body.data.cancellationWindowHours, 24)
+  })
+
+  test('only signed-out reads may be cached', async () => {
+    for (const path of ['/settings', '/specialties']) {
+      const guest = await api.call(path)
+      assert.match(guest.headers.get('cache-control'), /s-maxage=60/)
+      const signedIn = await api.call(path, { token: admin.token })
+      assert.match(signedIn.headers.get('cache-control'), /private/)
+    }
   })
 
   test('out-of-range values are rejected', async () => {

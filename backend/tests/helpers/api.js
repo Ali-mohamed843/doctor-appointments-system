@@ -41,7 +41,12 @@ export async function startApi() {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
     const json = await response.json()
-    return { status: response.status, body: json, setCookie: response.headers.get('set-cookie') }
+    return {
+      status: response.status,
+      headers: response.headers,
+      body: json,
+      setCookie: response.headers.get('set-cookie'),
+    }
   }
 
   async function login(email, password = DEMO_PASSWORD) {
