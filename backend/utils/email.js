@@ -4,13 +4,13 @@ import { accountEmail, appointmentEmail } from './email-templates.js'
 
 const APP_URL = CLIENT_URL.split(',')[0].trim().replace(/\/$/, '')
 
-async function deliver(to, subject, html) {
+async function deliver(to, subject, { html, text }) {
   if (!mailer) {
     console.warn(`Email is not configured, so "${subject}" was not sent. Set SMTP_HOST to send emails.`)
     return
   }
   try {
-    await mailer.sendMail({ from: MAIL_FROM, to, subject, html })
+    await mailer.sendMail({ from: MAIL_FROM, to, subject, html, text })
   } catch (error) {
     console.error(`Could not send "${subject}" email: ${error.message}`)
   }
