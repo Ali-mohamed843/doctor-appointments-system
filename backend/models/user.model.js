@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcrypt'
 import mongoose from 'mongoose'
 import { toJSON } from '../utils/json.js'
 import { EMAIL } from '../utils/validation.js'
@@ -30,6 +30,7 @@ const userSchema = new mongoose.Schema(
 )
 
 userSchema.index({ role: 1, status: 1 })
+userSchema.index({ createdAt: -1, _id: -1 })
 
 userSchema.pre('save', async function hashPassword() {
   if (!this.isModified('password') || !this.password) return
