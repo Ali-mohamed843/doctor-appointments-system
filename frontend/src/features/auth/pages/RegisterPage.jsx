@@ -104,18 +104,8 @@ export default function RegisterPage() {
           I am a
         </span>
         <div className="grid grid-cols-2 gap-2.5">
-          <RoleCard
-            selected={!isDoctor}
-            onSelect={() => setValue('role', 'patient')}
-            title="Patient"
-            text="Book visits"
-          />
-          <RoleCard
-            selected={isDoctor}
-            onSelect={() => setValue('role', 'doctor')}
-            title="Doctor"
-            text="Offer my hours"
-          />
+          <RoleCard selected={!isDoctor} onSelect={() => setValue('role', 'patient')} title="Patient" />
+          <RoleCard selected={isDoctor} onSelect={() => setValue('role', 'doctor')} title="Doctor" />
         </div>
       </div>
 
