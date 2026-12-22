@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 
 const CONTROL_SIZES = {
   md: 'min-h-13 rounded-field py-3',
-  sm: 'min-h-11 rounded-control py-2',
+  sm: 'min-h-11 rounded-control py-2 short:min-h-10 short:py-1',
 }
 
 function controlClass(error, extra, size = 'md') {
@@ -15,9 +15,9 @@ function controlClass(error, extra, size = 'md') {
   )
 }
 
-function FieldShell({ id, label, hint, error, optional, hideLabel, className, children }) {
+function FieldShell({ id, label, hint, error, optional, hideLabel, className, size, children }) {
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex flex-col gap-1.5', size === 'sm' && 'short:gap-1', className)}>
       <label htmlFor={id} className={cn('text-sm font-semibold', hideLabel && 'sr-only')}>
         {label}
         {optional && <span className="font-medium text-muted"> (optional)</span>}
@@ -57,7 +57,7 @@ export function TextField({
 }) {
   const id = useId()
   return (
-    <FieldShell {...{ id, label, hint, error, optional, hideLabel, className }}>
+    <FieldShell {...{ id, label, hint, error, optional, hideLabel, className, size }}>
       <input
         id={id}
         aria-invalid={Boolean(error)}
@@ -82,7 +82,7 @@ export function SelectField({
 }) {
   const id = useId()
   return (
-    <FieldShell {...{ id, label, hint, error, optional, hideLabel, className }}>
+    <FieldShell {...{ id, label, hint, error, optional, hideLabel, className, size }}>
       <select
         id={id}
         aria-invalid={Boolean(error)}

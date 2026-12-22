@@ -44,7 +44,7 @@ export default function AuthLayout() {
         <p className="relative text-sm text-faint">© {new Date().getFullYear()} CareSlot</p>
       </section>
       <main className="no-scrollbar flex flex-1 px-6 py-10 lg:overflow-y-auto lg:py-2">
-        <div className="m-auto flex w-full max-w-[28rem] animate-rise flex-col gap-5">
+        <div className="m-auto flex w-full max-w-[28rem] animate-rise flex-col gap-5 short:gap-3">
           {showTabs && (
             <nav aria-label="Account" className="flex rounded-full bg-sand p-1.5">
               {TABS.map((tab) => (

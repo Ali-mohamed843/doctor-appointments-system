@@ -8,7 +8,7 @@ export default function RoleCard({ selected, onSelect, title, text }) {
       onClick={onSelect}
       aria-checked={selected}
       className={cn(
-        'flex min-h-12 items-center gap-3 rounded-control bg-transparent px-3.5 py-2 text-left transition-colors',
+        'flex min-h-12 items-center gap-3 rounded-control bg-transparent px-3.5 py-2 text-left transition-colors short:min-h-11',
         selected ? 'border-2 border-ink' : 'border border-line hover:border-ink',
       )}
     >
