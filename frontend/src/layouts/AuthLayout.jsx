@@ -39,10 +39,7 @@ export default function AuthLayout() {
               </span>
             </span>
           </h1>
-          <p className="text-lg leading-relaxed text-mist">
-            Sign in to book, move or cancel visits. Doctors and admins use the same sign-in and land in their
-            workspace.
-          </p>
+          <p className="text-lg leading-relaxed text-mist">Sign in to book, move or cancel visits.</p>
         </div>
         <p className="relative text-sm text-faint">© {new Date().getFullYear()} CareSlot</p>
       </section>
