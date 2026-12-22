@@ -4,21 +4,30 @@ import { User } from '../models/user.model.js'
 import { AppError } from '../utils/app-error.js'
 import { shiftDate, today } from '../utils/dates.js'
 import { readDoctorProfile } from '../utils/doctor-profile.js'
+import { findDoctors } from '../utils/doctor-search.js'
 import { sendData } from '../utils/response.js'
 import { findRangeProblem, SLOT_LENGTHS, slotStarts } from '../utils/schedule.js'
-import { bookedTimes, isOnTimeOff, scheduleWindow, weekdayOf } from '../utils/scheduling.js'
+import {
+  bookedTimes,
+  isOnTimeOff,
+  LOOKAHEAD_DAYS,
+  lookahead,
+  scheduleWindow,
+  weekdayOf,
+} from '../utils/scheduling.js'
 import { getSettings } from '../utils/settings.js'
 import { DATE, isId, queryValue, text, TIME } from '../utils/validation.js'
 import { availabilityView, doctorAccount, doctorCard } from '../utils/views.js'
 
-const LOOKAHEAD_DAYS = 14
 const UNAVAILABLE = 'This doctor is not available for booking.'
 
 async function listedDoctor(doctorId) {
   if (!isId(doctorId)) throw new AppError(404, UNAVAILABLE)
-  const user = await User.findOne({ _id: doctorId, role: 'doctor', status: 'active' }).lean()
-  const profile = user && (await Doctor.findOne({ user: user._id }).populate('specialty').lean())
-  if (!profile) throw new AppError(404, UNAVAILABLE)
+  const [user, profile] = await Promise.all([
+    User.findOne({ _id: doctorId, role: 'doctor', status: 'active' }).lean(),
+    Doctor.findOne({ user: doctorId }).populate('specialty').lean(),
+  ])
+  if (!user || !profile) throw new AppError(404, UNAVAILABLE)
   return { user, profile }
 }
 
@@ -28,38 +37,9 @@ async function ownProfile(user) {
   return profile
 }
 
-function lookahead(doctorIds) {
-  const from = today()
-  return bookedTimes({ doctorIds, from, to: shiftDate(from, LOOKAHEAD_DAYS - 1) })
-}
-
-function byNextAvailable(a, b) {
-  const left = a.nextAvailable ? `${a.nextAvailable.date} ${a.nextAvailable.time}` : '~'
-  const right = b.nextAvailable ? `${b.nextAvailable.date} ${b.nextAvailable.time}` : '~'
-  return left.localeCompare(right)
-}
-
 export async function listDoctors(req, res, next) {
   try {
-    const specialty = queryValue(req.query.specialty)
-    const search = queryValue(req.query.q).toLowerCase()
-    const users = await User.find({ role: 'doctor', status: 'active' }).lean()
-    const profileFilter = { user: { $in: users.map((user) => user._id) } }
-    if (specialty) {
-      if (!isId(specialty)) return sendData(res, [])
-      profileFilter.specialty = specialty
-    }
-    const profiles = await Doctor.find(profileFilter).populate('specialty').lean()
-    const userById = new Map(users.map((user) => [String(user._id), user]))
-    const matching = profiles.filter((profile) => {
-      const user = userById.get(String(profile.user))
-      return `${user.firstName} ${user.lastName}`.toLowerCase().includes(search)
-    })
-    const takenOn = await lookahead(matching.map((profile) => profile.user))
-    const cards = matching
-      .map((profile) => doctorCard(userById.get(String(profile.user)), profile, takenOn))
-      .sort(byNextAvailable)
-    sendData(res, cards)
+    sendData(res, await findDoctors(req.query))
   } catch (error) {
     next(error)
   }
@@ -67,8 +47,12 @@ export async function listDoctors(req, res, next) {
 
 export async function getDoctor(req, res, next) {
   try {
-    const { user, profile } = await listedDoctor(req.params.doctorId)
-    sendData(res, doctorCard(user, profile, await lookahead([user._id])))
+    const { doctorId } = req.params
+    const [{ user, profile }, takenOn] = await Promise.all([
+      listedDoctor(doctorId),
+      isId(doctorId) && lookahead([doctorId]),
+    ])
+    sendData(res, doctorCard(user, profile, takenOn))
   } catch (error) {
     next(error)
   }
@@ -76,20 +60,22 @@ export async function getDoctor(req, res, next) {
 
 export async function getDoctorSlots(req, res, next) {
   try {
-    const { user, profile } = await listedDoctor(req.params.doctorId)
+    const { doctorId } = req.params
     const requested = queryValue(req.query.from)
     const from = DATE.test(requested) && requested > today() ? requested : today()
     const days = Math.min(Math.max(Number(req.query.days) || 7, 1), LOOKAHEAD_DAYS)
-    const ignore = queryValue(req.query.ignore)
-    const ignoreId =
-      isId(ignore) && (await Appointment.exists({ _id: ignore, patient: req.user._id })) ? ignore : undefined
-    const takenOn = await bookedTimes({
-      doctorIds: [user._id],
-      from,
-      to: shiftDate(from, days - 1),
-      ignoreId,
-    })
-    const { bookingWindowDays } = await getSettings()
+    const ignoreId = queryValue(req.query.ignore)
+    const [{ user, profile }, takenOn, { bookingWindowDays }] = await Promise.all([
+      listedDoctor(doctorId),
+      isId(doctorId) &&
+        bookedTimes({
+          doctorIds: [doctorId],
+          from,
+          to: shiftDate(from, days - 1),
+          ignore: isId(ignoreId) && { _id: ignoreId, patient: req.user._id },
+        }),
+      getSettings(),
+    ])
     sendData(res, {
       slotMinutes: profile.availability.slotMinutes,
       bookingWindowDays,

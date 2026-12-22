@@ -2,6 +2,8 @@ import { Appointment } from '../models/appointment.model.js'
 import { nowMinutes, parseISODate, shiftDate, today } from './dates.js'
 import { DAY_NAMES, slotStarts, toMinutes } from './schedule.js'
 
+export const LOOKAHEAD_DAYS = 14
+
 const EMPTY = new Set()
 
 export function isOnTimeOff(availability, date) {
@@ -23,9 +25,9 @@ export function daySlots(availability, date, taken = EMPTY) {
   return { date, off: false, slots }
 }
 
-export async function bookedTimes({ doctorIds, from, to, ignoreId }) {
+export async function bookedTimes({ doctorIds, from, to, ignore }) {
   const filter = { doctor: { $in: doctorIds }, date: { $gte: from, $lte: to }, active: true }
-  if (ignoreId) filter._id = { $ne: ignoreId }
+  if (ignore) filter.$nor = [ignore]
   const rows = await Appointment.find(filter).select('doctor date startTime').lean()
   const taken = new Map()
   for (const row of rows) {
@@ -36,6 +38,11 @@ export async function bookedTimes({ doctorIds, from, to, ignoreId }) {
   return (doctorId, date) => taken.get(`${doctorId}|${date}`) ?? EMPTY
 }
 
+export function lookahead(doctorIds) {
+  const from = today()
+  return bookedTimes({ doctorIds, from, to: shiftDate(from, LOOKAHEAD_DAYS - 1) })
+}
+
 export function scheduleWindow(availability, from, days, takenOn) {
   return Array.from({ length: days }, (_, offset) => {
     const date = shiftDate(from, offset)
@@ -43,10 +50,12 @@ export function scheduleWindow(availability, from, days, takenOn) {
   })
 }
 
-export function nextAvailableSlot(availability, takenOn, days = 14) {
-  for (const day of scheduleWindow(availability, today(), days, takenOn)) {
-    const open = day.slots.find((slot) => slot.available)
-    if (open) return { date: day.date, time: open.time }
+export function nextAvailableSlot(availability, takenOn) {
+  const from = today()
+  for (let offset = 0; offset < LOOKAHEAD_DAYS; offset += 1) {
+    const date = shiftDate(from, offset)
+    const open = daySlots(availability, date, takenOn(date)).slots.find((slot) => slot.available)
+    if (open) return { date, time: open.time }
   }
   return null
 }

@@ -25,7 +25,7 @@ import DayStrip from '../components/DayStrip'
 import DoctorProfileCard from '../components/DoctorProfileCard'
 import SlotGrid from '../components/SlotGrid'
 
-const POLL_MS = 15000
+const POLL_MS = 30000
 
 function BookingDone({ doctor, summary, rescheduled, onReset }) {
   return (

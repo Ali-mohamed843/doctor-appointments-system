@@ -8,17 +8,13 @@ import { AppError, notFound } from '../utils/app-error.js'
 import { today } from '../utils/dates.js'
 import { readDoctorProfile } from '../utils/doctor-profile.js'
 import { sendDoctorApprovedEmail } from '../utils/email.js'
-import { paginate } from '../utils/pagination.js'
+import { fetchPage } from '../utils/pagination.js'
 import { sendData } from '../utils/response.js'
 import { getSettings } from '../utils/settings.js'
-import { EMAIL, isId, normalizeEmail, queryValue, validate } from '../utils/validation.js'
+import { EMAIL, escapeRegex, isId, normalizeEmail, queryValue, validate } from '../utils/validation.js'
 import { doctorAccount, publicUser } from '../utils/views.js'
 
 const ADMIN_CREATED_LINK_HOURS = 72
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 async function adminRows(users) {
   const doctorIds = users.filter((user) => user.role === 'doctor').map((user) => user._id)
@@ -114,13 +110,12 @@ export async function listUsers(req, res, next) {
         },
       }
     }
-    const paging = paginate(req.query, await User.countDocuments(filter))
-    const users = await User.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((paging.page - 1) * paging.pageSize)
-      .limit(paging.pageSize)
-      .lean()
-    sendData(res, { items: await adminRows(users), ...paging })
+    const { rows, paging } = await fetchPage(req.query, {
+      count: () => User.countDocuments(filter),
+      find: (skip, limit) =>
+        User.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+    })
+    sendData(res, { items: await adminRows(rows), ...paging })
   } catch (error) {
     next(error)
   }

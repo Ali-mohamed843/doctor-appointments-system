@@ -3,10 +3,7 @@ import { api } from '@/lib/api'
 export const doctorsApi = api.injectEndpoints({
   endpoints: (build) => ({
     getDoctors: build.query({
-      query: ({ specialty, q } = {}) => ({
-        url: '/doctors',
-        params: { ...(specialty && { specialty }), ...(q && { q }) },
-      }),
+      query: (params = {}) => ({ url: '/doctors', params }),
       providesTags: ['Doctor', 'Slots'],
     }),
     getDoctor: build.query({

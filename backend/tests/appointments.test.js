@@ -15,7 +15,7 @@ before(async () => {
   patient = await api.login('patient@careslot.test')
   doctor = await api.login('doctor@careslot.test')
   const doctors = await api.call('/doctors', { token: patient.token })
-  nour = doctors.body.data.find((card) => card.lastName === 'Hassan')
+  nour = doctors.body.data.items.find((card) => card.lastName === 'Hassan')
   const slots = await api.call(`/doctors/${nour.id}/slots?days=14`, { token: patient.token })
   openDay = slots.body.data.days.find(
     (day, index) => index >= 2 && day.slots.filter((slot) => slot.available).length >= 4,
@@ -61,7 +61,7 @@ describe('booking', () => {
 
   test('a patient cannot hold two visits at the same time', async () => {
     const other = await api.call('/doctors', { token: patient.token })
-    const omar = other.body.data.find((card) => card.lastName === 'Farouk')
+    const omar = other.body.data.items.find((card) => card.lastName === 'Farouk')
     const response = await api.call('/appointments', {
       method: 'POST',
       token: patient.token,
@@ -73,6 +73,33 @@ describe('booking', () => {
   test('times outside working hours are rejected', async () => {
     const response = await book(patient, '23:00')
     assert.equal(response.status, 400)
+  })
+
+  test('bad booking details keep their own errors', async () => {
+    const request = (body) =>
+      api.call('/appointments', {
+        method: 'POST',
+        token: patient.token,
+        body: { doctorId: nour.id, date: openDay.date, startTime: openSlots[2], ...body },
+      })
+    assert.equal((await request({ doctorId: '64b000000000000000000000' })).status, 404)
+    assert.equal((await request({ doctorId: 'nope' })).status, 404)
+    assert.equal((await request({ date: 'soon' })).status, 400)
+    assert.equal((await request({ startTime: [openSlots[2]] })).status, 400)
+    assert.equal((await request({ date: '2020-01-01' })).status, 400)
+    assert.equal((await request({ date: '2099-01-01' })).status, 400)
+  })
+
+  test('ignoring a booking frees its slot only for its own patient', async () => {
+    const isOpen = async (session) => {
+      const response = await api.call(`/doctors/${nour.id}/slots?days=14&ignore=${booking.id}`, {
+        token: session.token,
+      })
+      const day = response.body.data.days.find((entry) => entry.date === openDay.date)
+      return day.slots.find((slot) => slot.time === openSlots[0]).available
+    }
+    assert.equal(await isOpen(patient), true)
+    assert.equal(await isOpen(await api.login('mona.saleh@careslot.test')), false)
   })
 
   test('doctors cannot book appointments', async () => {

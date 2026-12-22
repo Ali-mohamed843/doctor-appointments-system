@@ -34,28 +34,40 @@ async function findOwned(id, field, user) {
 
 async function ensureBookable({ patient, doctorId, date, startTime, ignoreId, settings }) {
   if (!isId(doctorId)) throw new AppError(404, 'This doctor is not available for booking.')
-  const doctor = await User.exists({ _id: doctorId, role: 'doctor', status: 'active' })
-  const profile = doctor && (await Doctor.findOne({ user: doctorId }).select('availability').lean())
-  if (!profile) throw new AppError(404, 'This doctor is not available for booking.')
-  if (!DATE.test(date) || !TIME.test(startTime)) throw new AppError(400, 'Pick a date and time.')
+  const hasTime =
+    [date, startTime].every((value) => typeof value === 'string') && DATE.test(date) && TIME.test(startTime)
+  const [rules, doctor, profile, takenOn, clash] = await Promise.all([
+    settings ?? getSettings(),
+    User.exists({ _id: doctorId, role: 'doctor', status: 'active' }),
+    Doctor.findOne({ user: doctorId }).select('availability').lean(),
+    hasTime &&
+      bookedTimes({
+        doctorIds: [doctorId],
+        from: date,
+        to: date,
+        ignore: ignoreId && { _id: ignoreId },
+      }),
+    hasTime &&
+      Appointment.exists({
+        patient: patient._id,
+        date,
+        startTime,
+        active: true,
+        ...(ignoreId && { _id: { $ne: ignoreId } }),
+      }),
+  ])
+  if (!doctor || !profile) throw new AppError(404, 'This doctor is not available for booking.')
+  if (!hasTime) throw new AppError(400, 'Pick a date and time.')
   if (date < today()) throw new AppError(400, 'You cannot book a time in the past.')
-  if (daysBetween(today(), date) > settings.bookingWindowDays) {
-    throw new AppError(400, `You can book up to ${settings.bookingWindowDays} days ahead.`)
+  if (daysBetween(today(), date) > rules.bookingWindowDays) {
+    throw new AppError(400, `You can book up to ${rules.bookingWindowDays} days ahead.`)
   }
-  const takenOn = await bookedTimes({ doctorIds: [doctorId], from: date, to: date, ignoreId })
   const day = daySlots(profile.availability, date, takenOn(String(doctorId), date))
   const slot = day.slots.find((item) => item.time === startTime)
   if (day.off || !slot) throw new AppError(400, 'That time is outside the doctor’s working hours.')
   if (!slot.available) throw new AppError(409, SLOT_TAKEN)
-  const clash = await Appointment.exists({
-    patient: patient._id,
-    date,
-    startTime,
-    active: true,
-    ...(ignoreId && { _id: { $ne: ignoreId } }),
-  })
   if (clash) throw new AppError(409, PATIENT_CLASH)
-  return addMinutes(startTime, profile.availability.slotMinutes)
+  return { endTime: addMinutes(startTime, profile.availability.slotMinutes), settings: rules }
 }
 
 function ensureChangeable(appointment, settings) {
@@ -105,13 +117,11 @@ export async function listAppointments(req, res, next) {
 export async function createAppointment(req, res, next) {
   try {
     const body = req.body ?? {}
-    const settings = await getSettings()
-    const endTime = await ensureBookable({
+    const { endTime, settings } = await ensureBookable({
       patient: req.user,
       doctorId: body.doctorId,
       date: body.date,
       startTime: body.startTime,
-      settings,
     })
     const appointment = new Appointment({
       doctor: body.doctorId,
@@ -148,7 +158,7 @@ export async function rescheduleAppointment(req, res, next) {
     const appointment = await findOwned(req.params.id, 'patient', req.user)
     const settings = await getSettings()
     ensureChangeable(appointment, settings)
-    const endTime = await ensureBookable({
+    const { endTime } = await ensureBookable({
       patient: req.user,
       doctorId: String(appointment.doctor),
       date: body.date,
