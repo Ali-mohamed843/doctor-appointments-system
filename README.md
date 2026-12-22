@@ -179,7 +179,7 @@ All endpoints live under `/api/v1`. Responses look like `{ "success": true, "dat
 | Patients     | `GET`/`PATCH /patients/me`                                                                                                                                                           |
 | Specialties  | `GET /specialties`; `POST`, `PATCH /:id`, `DELETE /:id` for admins                                                                                                                   |
 | Settings     | `GET /settings`; `PUT /admin/settings` for admins                                                                                                                                    |
-| Admin        | `GET /admin/stats`, `/admin/users`; `PATCH /admin/users/:id/status`; `DELETE /admin/users/:id`; `POST`, `GET`, `PATCH /admin/doctors`                                                |
+| Admin        | `GET /admin/stats`, `/admin/users?role&status&q&page&pageSize`; `PATCH /admin/users/:id/status`; `DELETE /admin/users/:id`; `POST`, `GET`, `PATCH /admin/doctors`                    |
 
 ## Security
 

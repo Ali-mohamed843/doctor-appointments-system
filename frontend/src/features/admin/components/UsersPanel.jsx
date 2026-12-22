@@ -1,9 +1,19 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { errorMessage } from '@/lib/api'
+import { cn } from '@/lib/cn'
 import { useDebouncedValue } from '@/lib/hooks'
 import { displayName } from '@/lib/people'
 import { useToast } from '@/lib/toast'
-import { Button, EmptyState, LoadError, Modal, PageLoader, SearchIcon, Segmented } from '@/components/ui'
+import {
+  Button,
+  EmptyState,
+  LoadError,
+  Modal,
+  PageLoader,
+  Pagination,
+  SearchIcon,
+  Segmented,
+} from '@/components/ui'
 import { useDeleteUserMutation, useGetUsersQuery, useSetUserStatusMutation } from '../adminApi'
 import DoctorFormModal from './DoctorFormModal'
 import UsersTable from './UsersTable'
@@ -29,18 +39,29 @@ export default function UsersPanel({ full = false, counts = {} }) {
   const notify = useToast()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const [paging, setPaging] = useState({ key: '', page: 1 })
   const [doctorModal, setDoctorModal] = useState(null)
   const [toDelete, setToDelete] = useState(null)
+  const section = useRef(null)
   const q = useDebouncedValue(query.trim())
+  const listKey = `${filter}:${q}`
+  const page = paging.key === listKey ? paging.page : 1
+  if (paging.key !== listKey) setPaging({ key: listKey, page: 1 })
 
-  const {
-    data: users = [],
-    isLoading,
-    error,
-    refetch,
-  } = useGetUsersQuery({ ...FILTERS[filter].params, ...(q && { q }) })
+  const { data, isLoading, isFetching, error, refetch } = useGetUsersQuery({
+    ...FILTERS[filter].params,
+    ...(q && { q }),
+    page,
+  })
+  const users = data?.items ?? []
+  const firstRow = data ? (data.page - 1) * data.pageSize + 1 : 0
   const [setStatus, { isLoading: updating, originalArgs }] = useSetUserStatusMutation()
   const [deleteUser, { isLoading: deleting }] = useDeleteUserMutation()
+
+  const goToPage = (next) => {
+    setPaging({ key: listKey, page: next })
+    section.current?.scrollIntoView({ block: 'start' })
+  }
 
   const changeStatus = async (user, status) => {
     const result = await setStatus({ id: user.id, status })
@@ -57,7 +78,12 @@ export default function UsersPanel({ full = false, counts = {} }) {
   }
 
   return (
-    <section id="users" aria-label="Users" className="flex min-w-0 flex-col gap-4">
+    <section
+      ref={section}
+      id="users"
+      aria-label="Users"
+      className="flex min-w-0 scroll-mt-24 flex-col gap-4 lg:scroll-mt-6"
+    >
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
           variant="compact"
@@ -97,22 +123,31 @@ export default function UsersPanel({ full = false, counts = {} }) {
       ) : error ? (
         <LoadError error={error} onRetry={refetch} />
       ) : users.length ? (
-        <UsersTable
-          users={users}
-          busyId={updating ? originalArgs?.id : null}
-          onStatus={changeStatus}
-          onEdit={full ? (user) => setDoctorModal({ mode: 'edit', id: user.id }) : undefined}
-          onDelete={full ? setToDelete : undefined}
-        />
+        <>
+          <div aria-busy={isFetching} className={cn('transition-opacity', isFetching && 'opacity-60')}>
+            <UsersTable
+              users={users}
+              busyId={updating ? originalArgs?.id : null}
+              onStatus={changeStatus}
+              onEdit={full ? (user) => setDoctorModal({ mode: 'edit', id: user.id }) : undefined}
+              onDelete={full ? setToDelete : undefined}
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted" aria-live="polite">
+              Showing {firstRow}–{firstRow + users.length - 1} of {data.total}
+            </p>
+            <Pagination
+              label="Users pages"
+              page={Math.min(page, data.pageCount)}
+              pageCount={data.pageCount}
+              onChange={goToPage}
+            />
+          </div>
+        </>
       ) : (
         <EmptyState title="No users here" description="Try another filter or search." />
       )}
-      {users.length > 0 && (
-        <p className="text-sm text-muted">
-          Showing {users.length} {users.length === 1 ? 'account' : 'accounts'}
-        </p>
-      )}
-
       <DoctorFormModal state={doctorModal} onClose={() => setDoctorModal(null)} />
       <Modal
         open={Boolean(toDelete)}
