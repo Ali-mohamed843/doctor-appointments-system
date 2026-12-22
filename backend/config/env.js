@@ -37,7 +37,7 @@ export const SMTP_USER = process.env.SMTP_USER || ''
 export const SMTP_PASS = process.env.SMTP_PASS || ''
 export const MAIL_FROM = process.env.MAIL_FROM || 'CareSlot <no-reply@careslot.app>'
 
-export const SEED_PASSWORD = process.env.SEED_PASSWORD || 'CareSlot#2026'
+export const SEED_PASSWORD = process.env.SEED_PASSWORD || ''
 
 export const TRUST_PROXY = Number(process.env.TRUST_PROXY || 0)
 

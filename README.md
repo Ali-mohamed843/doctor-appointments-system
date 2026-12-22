@@ -4,12 +4,6 @@ CareSlot is a doctor appointment booking system for patients, doctors and admins
 
 **Live demo:** https://careslot-rouge.vercel.app
 
-| Role    | Email                   | Password        |
-| ------- | ----------------------- | --------------- |
-| Patient | `patient@careslot.test` | `CareSlot#2026` |
-| Doctor  | `doctor@careslot.test`  | `CareSlot#2026` |
-| Admin   | `admin@careslot.test`   | `CareSlot#2026` |
-
 ## Features
 
 **Patients**
@@ -90,6 +84,7 @@ Fill in `backend/.env`:
 
 - `MONGODB_URI`: your MongoDB connection string
 - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`: two different random strings of at least 32 characters, for example from `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+- `SEED_PASSWORD`: a password of your own for the demo accounts
 - The `SMTP_*` values if you want real emails (see [Emails](#emails))
 
 Then load the demo data and start the API on http://localhost:5000:
@@ -99,7 +94,7 @@ npm run seed
 npm run dev
 ```
 
-`npm run seed` deletes everything in the database before loading the demo data.
+`npm run seed` deletes everything in the database before loading the demo data. It creates `patient@careslot.test`, `doctor@careslot.test` and `admin@careslot.test`, all with your `SEED_PASSWORD`.
 
 **2. Frontend**
 
@@ -130,7 +125,7 @@ Backend (`backend/.env`):
 | `TRUST_PROXY`                             | Number of proxies in front of the API; set `1` behind Vercel |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`   | Mail server; leave `SMTP_HOST` empty to skip sending emails  |
 | `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`     | Mail login and sender address                                |
-| `SEED_PASSWORD`                           | Password given to every demo account by `npm run seed`       |
+| `SEED_PASSWORD`                           | Password for the demo accounts, needed by `npm run seed`     |
 
 Frontend (`frontend/.env`):
 

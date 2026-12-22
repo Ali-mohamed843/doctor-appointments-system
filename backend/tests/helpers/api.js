@@ -1,7 +1,7 @@
 import { mock } from 'node:test'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 
-export const DEMO_PASSWORD = 'CareSlot#2026'
+export const DEMO_PASSWORD = 'Testing#Pass1'
 
 export async function startApi() {
   const mongo = await MongoMemoryServer.create()
