@@ -39,18 +39,18 @@ function TimeOffForm({ onAdd }) {
           className={INPUT}
         />
       </label>
-      <div className="flex gap-2">
-        <label className="flex flex-1 flex-col gap-1.5 text-small font-semibold">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] gap-2.5">
+        <label className="flex min-w-0 flex-col gap-1.5 text-small font-semibold">
           From
           <input
             type="date"
             min={today()}
             value={form.from}
             onChange={(event) => setForm({ ...form, from: event.target.value })}
-            className={cn(INPUT, 'px-2 text-sm')}
+            className={INPUT}
           />
         </label>
-        <label className="flex flex-1 flex-col gap-1.5 text-small font-semibold">
+        <label className="flex min-w-0 flex-col gap-1.5 text-small font-semibold">
           To
           <input
             type="date"
@@ -58,7 +58,7 @@ function TimeOffForm({ onAdd }) {
             value={form.to}
             aria-invalid={badRange}
             onChange={(event) => setForm({ ...form, to: event.target.value })}
-            className={cn(INPUT, 'px-2 text-sm', badRange && 'border-rose-600')}
+            className={cn(INPUT, badRange && 'border-rose-600')}
           />
         </label>
       </div>
