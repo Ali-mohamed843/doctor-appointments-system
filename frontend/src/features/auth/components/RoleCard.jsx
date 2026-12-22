@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 
-export default function RoleCard({ selected, onSelect, title, text }) {
+export default function RoleCard({ selected, onSelect, title }) {
   return (
     <button
       type="button"
@@ -21,10 +21,7 @@ export default function RoleCard({ selected, onSelect, title, text }) {
       >
         {selected && <span className="size-2 rounded-full bg-ember" />}
       </span>
-      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <span className="font-semibold">{title}</span>
-        <span className="text-small text-muted">{text}</span>
-      </span>
+      <span className="font-semibold">{title}</span>
     </button>
   )
 }
