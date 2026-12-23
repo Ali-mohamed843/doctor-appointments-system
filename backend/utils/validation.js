@@ -1,13 +1,18 @@
 import mongoose from 'mongoose'
 import { AppError } from './app-error.js'
+import { parseISODate, toISODate } from './dates.js'
 
 export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-export const DATE = /^\d{4}-\d{2}-\d{2}$/
+const DATE = /^\d{4}-\d{2}-\d{2}$/
 export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export function validate(rules) {
   const errors = Object.fromEntries(Object.entries(rules).filter(([, message]) => Boolean(message)))
   if (Object.keys(errors).length) throw new AppError(400, 'Please fix the highlighted fields.', { errors })
+}
+
+export function isDate(value) {
+  return typeof value === 'string' && DATE.test(value) && toISODate(parseISODate(value)) === value
 }
 
 export function text(value, max = 200) {

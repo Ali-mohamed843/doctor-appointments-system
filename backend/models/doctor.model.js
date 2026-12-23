@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { toJSON } from '../utils/json.js'
 import { defaultWeek, SLOT_LENGTHS } from '../utils/schedule.js'
-import { DATE, TIME } from '../utils/validation.js'
+import { isDate, TIME } from '../utils/validation.js'
 
 const rangeSchema = new mongoose.Schema(
   {
@@ -23,8 +23,8 @@ const weekdaySchema = new mongoose.Schema(
 const timeOffSchema = new mongoose.Schema(
   {
     label: { type: String, required: true, trim: true, maxlength: 60 },
-    from: { type: String, required: true, match: DATE },
-    to: { type: String, required: true, match: DATE },
+    from: { type: String, required: true, validate: isDate },
+    to: { type: String, required: true, validate: isDate },
   },
   { toJSON },
 )

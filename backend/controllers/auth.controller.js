@@ -11,6 +11,7 @@ import {
   signRefreshToken,
   verifyRefreshToken,
 } from '../utils/auth-tokens.js'
+import { limitEmails, limitLogins } from '../utils/limits.js'
 import { consumeToken } from '../utils/one-time-tokens.js'
 import { sendData, sendMessage } from '../utils/response.js'
 import { getSettings } from '../utils/settings.js'
@@ -51,6 +52,7 @@ export async function register(req, res, next) {
       })
     }
 
+    await limitEmails(req.ip, email)
     const user = await User.create({
       role: body.role,
       firstName,
@@ -102,7 +104,9 @@ export async function verifyEmail(req, res, next) {
 
 export async function resendVerification(req, res, next) {
   try {
-    const user = await User.findOne({ email: normalizeEmail(req.body?.email) })
+    const email = normalizeEmail(req.body?.email)
+    await limitEmails(req.ip, email)
+    const user = await User.findOne({ email })
     if (user && !user.emailVerified) await sendVerification(user)
     sendMessage(res, 'If that account needs confirming, a new link is on its way.')
   } catch (error) {
@@ -112,9 +116,9 @@ export async function resendVerification(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const user = await User.findOne({ email: normalizeEmail(req.body?.email) }).select(
-      '+password +tokenVersion',
-    )
+    const email = normalizeEmail(req.body?.email)
+    await limitLogins(req.ip, email)
+    const user = await User.findOne({ email }).select('+password +tokenVersion')
     const passwordMatches = user ? await user.matchesPassword(req.body?.password) : await burnPasswordCheck()
     if (!passwordMatches) {
       throw new AppError(401, 'Email or password is incorrect.')
@@ -178,7 +182,9 @@ export async function changePassword(req, res, next) {
 
 export async function forgotPassword(req, res, next) {
   try {
-    const user = await User.findOne({ email: normalizeEmail(req.body?.email) })
+    const email = normalizeEmail(req.body?.email)
+    await limitEmails(req.ip, email)
+    const user = await User.findOne({ email })
     if (user) {
       await sendPasswordSetup(user, {
         subject: 'Reset your CareSlot password',

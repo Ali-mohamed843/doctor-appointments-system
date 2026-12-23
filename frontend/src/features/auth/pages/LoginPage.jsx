@@ -7,7 +7,7 @@ import { useToast } from '@/lib/toast'
 import { Alert, Button, TextField } from '@/components/ui'
 import { useLoginMutation, useResendVerificationMutation } from '../authApi'
 import { loginSchema } from '../schemas'
-import { ROLE_HOME } from '../session'
+import { pageAfterLogin } from '../session'
 import AuthHeading from '../components/AuthHeading'
 
 export default function LoginPage() {
@@ -27,8 +27,7 @@ export default function LoginPage() {
   const onSubmit = async (values) => {
     const result = await login(values)
     if (result.error) return
-    const target = location.state?.from?.pathname
-    navigate(target && target !== '/login' ? target : ROLE_HOME[result.data.user.role], { replace: true })
+    navigate(pageAfterLogin(location.state?.from, result.data.user.role), { replace: true })
   }
 
   const resendLink = async () => {

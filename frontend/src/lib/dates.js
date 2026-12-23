@@ -1,5 +1,42 @@
 import i18n, { currentLocale } from '@/i18n'
 
+const CLINIC_TIME_ZONE = import.meta.env.VITE_CLINIC_TIMEZONE || 'Africa/Cairo'
+
+const clinicClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: CLINIC_TIME_ZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
+
+function clinicTime(instant) {
+  const parts = Object.fromEntries(clinicClock.formatToParts(instant).map(({ type, value }) => [type, value]))
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    time: `${parts.hour}:${parts.minute}:${parts.second}`,
+  }
+}
+
+function clinicOffset(instant) {
+  const { date, time } = clinicTime(instant)
+  return Date.parse(`${date}T${time}Z`) - Math.floor(instant / 1000) * 1000
+}
+
+export function clinicInstant(isoDate, time) {
+  const wallClock = Date.parse(`${isoDate}T${time}:00Z`)
+  const guess = wallClock - clinicOffset(wallClock)
+  return wallClock - clinicOffset(guess)
+}
+
+export function nowMinutes() {
+  const [hours, minutes] = clinicTime(Date.now()).time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
 export function toISODate(date) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -19,7 +56,7 @@ export function addDays(date, days) {
 }
 
 export function today() {
-  return toISODate(new Date())
+  return clinicTime(Date.now()).date
 }
 
 export function daysBetween(fromISO, toISO) {
@@ -58,8 +95,8 @@ export function describeDistance(value) {
   return format(value, { day: 'numeric', month: 'short' })
 }
 
-export function greeting(date = new Date()) {
-  const hour = date.getHours()
+export function greeting() {
+  const hour = Math.floor(nowMinutes() / 60)
   if (hour < 12) return i18n.t('common.greeting.morning')
   if (hour < 18) return i18n.t('common.greeting.afternoon')
   return i18n.t('common.greeting.evening')

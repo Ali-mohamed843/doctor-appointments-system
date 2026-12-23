@@ -8,15 +8,15 @@ import { findDoctors } from '../utils/doctor-search.js'
 import { sendData } from '../utils/response.js'
 import { findRangeProblem, SLOT_LENGTHS, slotStarts } from '../utils/schedule.js'
 import {
-  bookedTimes,
+  bookedVisits,
   isOnTimeOff,
   LOOKAHEAD_DAYS,
-  lookahead,
+  nextOpenings,
   scheduleWindow,
   weekdayOf,
 } from '../utils/scheduling.js'
 import { getSettings } from '../utils/settings.js'
-import { DATE, isId, queryValue, text, TIME } from '../utils/validation.js'
+import { isDate, isId, queryValue, text, TIME } from '../utils/validation.js'
 import { availabilityView, doctorAccount, doctorCard } from '../utils/views.js'
 
 const UNAVAILABLE = 'This doctor is not available for booking.'
@@ -48,11 +48,11 @@ export async function listDoctors(req, res, next) {
 export async function getDoctor(req, res, next) {
   try {
     const { doctorId } = req.params
-    const [{ user, profile }, takenOn] = await Promise.all([
+    const [{ user, profile }, nextOpening] = await Promise.all([
       listedDoctor(doctorId),
-      isId(doctorId) && lookahead([doctorId]),
+      isId(doctorId) && nextOpenings([doctorId]),
     ])
-    sendData(res, doctorCard(user, profile, takenOn))
+    sendData(res, doctorCard(user, profile, nextOpening))
   } catch (error) {
     next(error)
   }
@@ -62,13 +62,13 @@ export async function getDoctorSlots(req, res, next) {
   try {
     const { doctorId } = req.params
     const requested = queryValue(req.query.from)
-    const from = DATE.test(requested) && requested > today() ? requested : today()
+    const from = isDate(requested) && requested > today() ? requested : today()
     const days = Math.min(Math.max(Number(req.query.days) || 7, 1), LOOKAHEAD_DAYS)
     const ignoreId = queryValue(req.query.ignore)
-    const [{ user, profile }, takenOn, { bookingWindowDays }] = await Promise.all([
+    const [{ profile }, visitsOn, { bookingWindowDays }] = await Promise.all([
       listedDoctor(doctorId),
       isId(doctorId) &&
-        bookedTimes({
+        bookedVisits({
           doctorIds: [doctorId],
           from,
           to: shiftDate(from, days - 1),
@@ -79,7 +79,13 @@ export async function getDoctorSlots(req, res, next) {
     sendData(res, {
       slotMinutes: profile.availability.slotMinutes,
       bookingWindowDays,
-      days: scheduleWindow(profile.availability, from, days, (date) => takenOn(String(user._id), date)),
+      days: scheduleWindow({
+        availability: profile.availability,
+        from,
+        days,
+        lastDate: shiftDate(today(), bookingWindowDays),
+        visitsOn: (date) => visitsOn(doctorId, date),
+      }),
     })
   } catch (error) {
     next(error)
@@ -143,7 +149,7 @@ function readAvailability(body = {}) {
   if (timeOff.length > 50) throw new AppError(400, 'Use at most 50 time off periods.')
   const cleanTimeOff = timeOff.map((period) => {
     const label = text(period?.label, 60)
-    if (!label || !DATE.test(period?.from) || !DATE.test(period?.to) || period.to < period.from) {
+    if (!label || !isDate(period?.from) || !isDate(period?.to) || period.to < period.from) {
       throw new AppError(400, 'Each time off needs a name and a valid date range.')
     }
     return { ...(isId(period.id) && { _id: period.id }), label, from: period.from, to: period.to }

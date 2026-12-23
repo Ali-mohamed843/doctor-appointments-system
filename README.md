@@ -94,7 +94,9 @@ npm run seed
 npm run dev
 ```
 
-`npm run seed` deletes everything in the database before loading the demo data. It creates `patient@careslot.test`, `doctor@careslot.test` and `admin@careslot.test`, all with your `SEED_PASSWORD`.
+`npm run seed` only runs on an empty database. If the database already has data it stops, changes nothing and prints the option needed to delete everything first. It creates `patient@careslot.test`, `doctor@careslot.test` and `admin@careslot.test`, all with your `SEED_PASSWORD`.
+
+To add an admin to a database that is already in use, run `npm run create-admin`. It asks for the name, email and password and changes nothing else.
 
 **2. Frontend**
 
@@ -129,10 +131,11 @@ Backend (`backend/.env`):
 
 Frontend (`frontend/.env`):
 
-| Name             | Purpose                             |
-| ---------------- | ----------------------------------- |
-| `VITE_API_URL`   | API base path, `/api/v1` by default |
-| `VITE_USE_MOCKS` | `true` runs the in-browser mock API |
+| Name                   | Purpose                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `VITE_API_URL`         | API base path, `/api/v1` by default                                          |
+| `VITE_USE_MOCKS`       | `true` runs the in-browser mock API                                          |
+| `VITE_CLINIC_TIMEZONE` | Clinic time zone, `Africa/Cairo` by default; keep it equal to `APP_TIMEZONE` |
 
 ## Emails
 
@@ -153,7 +156,8 @@ MAIL_FROM="CareSlot <your.address@gmail.com>"
 | -------- | ---------------------- | ----------------------------------------- |
 | backend  | `npm run dev`          | Start the API and restart it on changes   |
 | backend  | `npm start`            | Start the API                             |
-| backend  | `npm run seed`         | Reset the database and load demo data     |
+| backend  | `npm run seed`         | Load demo data into an empty database     |
+| backend  | `npm run create-admin` | Add an admin without changing other data  |
 | backend  | `npm test`             | Run the API tests on an in-memory MongoDB |
 | both     | `npm run lint`         | Lint the code                             |
 | both     | `npm run format:check` | Check formatting                          |
@@ -166,15 +170,15 @@ The backend tests start their own in-memory MongoDB, so they never touch your re
 
 All endpoints live under `/api/v1`. Responses look like `{ "success": true, "data": ... }`, and errors like `{ "success": false, "message": "...", "errors": { ... } }`.
 
-| Area         | Endpoints                                                                                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Auth         | `POST /auth/register`, `/auth/verify-email`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`; `GET /auth/me`; `PATCH /auth/password` |
-| Doctors      | `GET /doctors?specialty&q&maxFee&minRating&freeWithin&sort&page&pageSize`, `/doctors/:id`, `/doctors/:id/slots`; `GET`/`PATCH /doctors/me`; `GET`/`PUT /doctors/me/availability`; `GET /doctors/me/stats`                                       |
-| Appointments | `GET`/`POST /appointments`; `PATCH /appointments/:id/cancel`, `/reschedule`, `/status`, `/note`                                                                                      |
-| Patients     | `GET`/`PATCH /patients/me`                                                                                                                                                           |
-| Specialties  | `GET /specialties`; `POST`, `PATCH /:id`, `DELETE /:id` for admins                                                                                                                   |
-| Settings     | `GET /settings`; `PUT /admin/settings` for admins                                                                                                                                    |
-| Admin        | `GET /admin/stats`, `/admin/users?role&status&q&page&pageSize`; `PATCH /admin/users/:id/status`; `DELETE /admin/users/:id`; `POST`, `GET`, `PATCH /admin/doctors`                    |
+| Area         | Endpoints                                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth         | `POST /auth/register`, `/auth/verify-email`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password`; `GET /auth/me`; `PATCH /auth/password`                      |
+| Doctors      | `GET /doctors?specialty&q&maxFee&minRating&freeWithin&sort&page&pageSize`, `/doctors/:id`, `/doctors/:id/slots`; `GET`/`PATCH /doctors/me`; `GET`/`PUT /doctors/me/availability`; `GET /doctors/me/stats` |
+| Appointments | `GET`/`POST /appointments`; `PATCH /appointments/:id/cancel`, `/reschedule`, `/status`, `/note`                                                                                                           |
+| Patients     | `GET`/`PATCH /patients/me`                                                                                                                                                                                |
+| Specialties  | `GET /specialties`; `POST`, `PATCH /:id`, `DELETE /:id` for admins                                                                                                                                        |
+| Settings     | `GET /settings`; `PUT /admin/settings` for admins                                                                                                                                                         |
+| Admin        | `GET /admin/stats`, `/admin/users?role&status&q&page&pageSize`; `PATCH /admin/users/:id/status`; `DELETE /admin/users/:id`; `POST`, `GET`, `PATCH /admin/doctors`                                         |
 
 ## Security
 

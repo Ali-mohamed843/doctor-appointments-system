@@ -1,7 +1,7 @@
 import { Patient } from '../models/patient.model.js'
 import { today } from '../utils/dates.js'
 import { sendData } from '../utils/response.js'
-import { DATE, text, validate } from '../utils/validation.js'
+import { isDate, text, validate } from '../utils/validation.js'
 import { patientAccount } from '../utils/views.js'
 
 async function ownProfile(user) {
@@ -26,8 +26,7 @@ export async function updateMyProfile(req, res, next) {
     validate({
       firstName: firstName ? null : 'First name is required',
       lastName: lastName ? null : 'Last name is required',
-      dateOfBirth:
-        !dateOfBirth || (DATE.test(dateOfBirth) && dateOfBirth < today()) ? null : 'Pick a past date',
+      dateOfBirth: !dateOfBirth || (isDate(dateOfBirth) && dateOfBirth < today()) ? null : 'Pick a past date',
       gender: ['', 'female', 'male'].includes(gender) ? null : 'Choose an option',
     })
     const profile = await ownProfile(req.user)

@@ -3,7 +3,7 @@ import { canChange, hoursUntil } from './changeWindow.js'
 
 beforeEach(() => {
   vi.useFakeTimers()
-  vi.setSystemTime(new Date('2026-12-21T10:00:00'))
+  vi.setSystemTime(new Date('2026-12-21T10:00:00+02:00'))
 })
 
 afterEach(() => vi.useRealTimers())

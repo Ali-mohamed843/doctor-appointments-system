@@ -7,9 +7,9 @@ import { daysBetween, hoursUntil, today } from '../utils/dates.js'
 import { sendAppointmentEmail } from '../utils/email.js'
 import { sendData } from '../utils/response.js'
 import { addMinutes } from '../utils/schedule.js'
-import { bookedTimes, daySlots } from '../utils/scheduling.js'
+import { bookedVisits, daySlots, overlaps } from '../utils/scheduling.js'
 import { getSettings } from '../utils/settings.js'
-import { DATE, isId, queryValue, text, TIME } from '../utils/validation.js'
+import { isDate, isId, queryValue, text, TIME } from '../utils/validation.js'
 
 const MAX_LIST = 500
 const SLOT_TAKEN = 'That slot was just booked by someone else. Please pick another time.'
@@ -34,27 +34,27 @@ async function findOwned(id, field, user) {
 
 async function ensureBookable({ patient, doctorId, date, startTime, ignoreId, settings }) {
   if (!isId(doctorId)) throw new AppError(404, 'This doctor is not available for booking.')
-  const hasTime =
-    [date, startTime].every((value) => typeof value === 'string') && DATE.test(date) && TIME.test(startTime)
-  const [rules, doctor, profile, takenOn, clash] = await Promise.all([
+  const hasTime = isDate(date) && typeof startTime === 'string' && TIME.test(startTime)
+  const [rules, doctor, profile, visitsOn, ownVisits] = await Promise.all([
     settings ?? getSettings(),
     User.exists({ _id: doctorId, role: 'doctor', status: 'active' }),
     Doctor.findOne({ user: doctorId }).select('availability').lean(),
     hasTime &&
-      bookedTimes({
+      bookedVisits({
         doctorIds: [doctorId],
         from: date,
         to: date,
         ignore: ignoreId && { _id: ignoreId },
       }),
     hasTime &&
-      Appointment.exists({
+      Appointment.find({
         patient: patient._id,
         date,
-        startTime,
         active: true,
         ...(ignoreId && { _id: { $ne: ignoreId } }),
-      }),
+      })
+        .select('startTime endTime')
+        .lean(),
   ])
   if (!doctor || !profile) throw new AppError(404, 'This doctor is not available for booking.')
   if (!hasTime) throw new AppError(400, 'Pick a date and time.')
@@ -62,12 +62,13 @@ async function ensureBookable({ patient, doctorId, date, startTime, ignoreId, se
   if (daysBetween(today(), date) > rules.bookingWindowDays) {
     throw new AppError(400, `You can book up to ${rules.bookingWindowDays} days ahead.`)
   }
-  const day = daySlots(profile.availability, date, takenOn(String(doctorId), date))
+  const day = daySlots(profile.availability, date, visitsOn(doctorId, date))
   const slot = day.slots.find((item) => item.time === startTime)
   if (day.off || !slot) throw new AppError(400, 'That time is outside the doctor’s working hours.')
   if (!slot.available) throw new AppError(409, SLOT_TAKEN)
-  if (clash) throw new AppError(409, PATIENT_CLASH)
-  return { endTime: addMinutes(startTime, profile.availability.slotMinutes), settings: rules }
+  const endTime = addMinutes(startTime, profile.availability.slotMinutes)
+  if (overlaps(ownVisits, startTime, endTime)) throw new AppError(409, PATIENT_CLASH)
+  return { endTime, settings: rules }
 }
 
 function ensureChangeable(appointment, settings) {
@@ -82,13 +83,30 @@ function ensureChangeable(appointment, settings) {
   }
 }
 
-async function saveBooking(appointment) {
+function findOverlap({ _id, doctor, patient, date, startTime, endTime }) {
+  return Appointment.findOne({
+    _id: { $ne: _id },
+    $or: [{ doctor }, { patient }],
+    date,
+    active: true,
+    startTime: { $lt: endTime },
+    endTime: { $gt: startTime },
+  })
+    .select('patient')
+    .lean()
+}
+
+async function saveBooking(appointment, undo) {
   try {
     await appointment.save()
   } catch (error) {
     if (error?.code !== 11000) throw error
     throw new AppError(409, error.keyPattern?.patient ? PATIENT_CLASH : SLOT_TAKEN)
   }
+  const clash = await findOverlap(appointment)
+  if (!clash) return
+  await undo()
+  throw new AppError(409, clash.patient.equals(appointment.patient) ? PATIENT_CLASH : SLOT_TAKEN)
 }
 
 export async function listAppointments(req, res, next) {
@@ -102,7 +120,7 @@ export async function listAppointments(req, res, next) {
     if (scope === 'past')
       conditions.push({ $or: [{ date: { $lt: now } }, { status: { $nin: ACTIVE_STATUSES } }] })
     if (APPOINTMENT_STATUSES.includes(status)) conditions.push({ status })
-    if (DATE.test(date)) conditions.push({ date })
+    if (isDate(date)) conditions.push({ date })
     const direction = scope === 'past' ? -1 : 1
     const limit = Math.min(Math.max(Number(req.query.limit) || MAX_LIST, 1), MAX_LIST)
     const appointments = await Appointment.find({ $and: conditions })
@@ -131,7 +149,7 @@ export async function createAppointment(req, res, next) {
       endTime,
       reason: text(body.reason, 500),
     })
-    await saveBooking(appointment)
+    await saveBooking(appointment, () => appointment.deleteOne())
     const view = await presentAppointment(appointment)
     await sendAppointmentEmail('booked', view, settings.cancellationWindowHours)
     sendData(res, view, 201)
@@ -166,8 +184,11 @@ export async function rescheduleAppointment(req, res, next) {
       ignoreId: appointment._id,
       settings,
     })
+    const { date, startTime, endTime: previousEnd, status } = appointment
     appointment.set({ date: body.date, startTime: body.startTime, endTime, status: 'pending' })
-    await saveBooking(appointment)
+    await saveBooking(appointment, () =>
+      appointment.set({ date, startTime, endTime: previousEnd, status }).save(),
+    )
     const view = await presentAppointment(appointment)
     await sendAppointmentEmail('rescheduled', view, settings.cancellationWindowHours)
     sendData(res, view)

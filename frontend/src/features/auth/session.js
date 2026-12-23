@@ -16,3 +16,8 @@ export const ROLE_HOME = {
   doctor: '/doctor',
   admin: '/admin',
 }
+
+export function pageAfterLogin(from, role) {
+  if (!from || from.pathname === '/login') return ROLE_HOME[role]
+  return `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
+}

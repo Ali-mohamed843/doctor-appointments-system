@@ -1,4 +1,4 @@
-import { nextAvailableSlot, workingDays } from './scheduling.js'
+import { workingDays } from './scheduling.js'
 
 export function publicUser(user) {
   return {
@@ -36,7 +36,7 @@ export function availabilityView(availability) {
   }
 }
 
-export function doctorCard(user, doctor, takenOn) {
+export function doctorCard(user, doctor, nextOpening) {
   const doctorId = String(user._id)
   return {
     id: doctorId,
@@ -52,7 +52,7 @@ export function doctorCard(user, doctor, takenOn) {
     phone: user.phone ?? '',
     slotMinutes: doctor.availability.slotMinutes,
     workingDays: workingDays(doctor.availability),
-    nextAvailable: nextAvailableSlot(doctor.availability, (date) => takenOn(doctorId, date)),
+    nextAvailable: nextOpening(doctor),
   }
 }
 

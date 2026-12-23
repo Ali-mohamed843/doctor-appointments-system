@@ -3,7 +3,7 @@ import { Doctor } from '../models/doctor.model.js'
 import { User } from '../models/user.model.js'
 import { shiftDate, today } from './dates.js'
 import { fetchPage, paginate } from './pagination.js'
-import { LOOKAHEAD_DAYS, lookahead, nextAvailableSlot } from './scheduling.js'
+import { LOOKAHEAD_DAYS, nextOpenings } from './scheduling.js'
 import { escapeRegex, isId, queryValue } from './validation.js'
 import { doctorCard } from './views.js'
 
@@ -57,11 +57,11 @@ async function doctorsPageByOpening(query, filter, sort, freeWithin) {
     .sort(sort ?? { _id: 1 })
     .select('user availability')
     .lean()
-  const takenOn = await lookahead(candidates.map((profile) => profile.user))
+  const nextOpening = await nextOpenings(candidates.map((profile) => profile.user))
   const lastDate = freeWithin && shiftDate(today(), Math.min(Math.ceil(freeWithin), LOOKAHEAD_DAYS) - 1)
   const open = candidates
     .map((profile) => {
-      const next = nextAvailableSlot(profile.availability, (date) => takenOn(profile.user, date))
+      const next = nextOpening(profile)
       return {
         user: profile.user,
         date: next?.date ?? NO_OPENING,
@@ -77,19 +77,19 @@ async function doctorsPageByOpening(query, filter, sort, freeWithin) {
 
 async function doctorCards(rows) {
   const ids = rows.map((row) => row.user)
-  const [users, profiles, takenOn] = await Promise.all([
+  const [users, profiles, nextOpening] = await Promise.all([
     User.find({ _id: { $in: ids } }).lean(),
     Doctor.find({ user: { $in: ids } })
       .populate('specialty')
       .lean(),
-    lookahead(ids),
+    nextOpenings(ids),
   ])
   const userById = new Map(users.map((user) => [String(user._id), user]))
   const profileByUser = new Map(profiles.map((profile) => [String(profile.user), profile]))
   return ids
     .map(String)
     .filter((id) => userById.has(id) && profileByUser.has(id))
-    .map((id) => doctorCard(userById.get(id), profileByUser.get(id), takenOn))
+    .map((id) => doctorCard(userById.get(id), profileByUser.get(id), nextOpening))
 }
 
 export async function findDoctors(query) {

@@ -3,6 +3,7 @@
   "allDoctors": "كل الأطباء",
   "day": "اليوم",
   "closed": "مغلق",
+  "tooFar": "لم يُفتح بعد",
   "full": "محجوز",
   "free_zero": "محجوز",
   "free_one": "متاح 1",

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { today } from '@/lib/dates'
 
 const name = (message) => z.string().trim().min(1, message).max(50, 'validation.tooLong')
 const phone = z
@@ -10,9 +11,7 @@ export const patientProfileSchema = z.object({
   firstName: name('validation.firstName'),
   lastName: name('validation.lastName'),
   phone,
-  dateOfBirth: z
-    .string()
-    .refine((value) => !value || value < new Date().toISOString().slice(0, 10), 'validation.pastDate'),
+  dateOfBirth: z.string().refine((value) => !value || value < today(), 'validation.pastDate'),
   gender: z.enum(['', 'female', 'male']),
 })
 
