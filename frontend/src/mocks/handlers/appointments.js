@@ -1,4 +1,5 @@
 import { http } from 'msw'
+import { hoursUntil } from '@/features/appointments/changeWindow'
 import { daysBetween, today } from '@/lib/dates'
 import { addMinutes } from '@/lib/schedule'
 import { db, nextId, persist } from '../db'
@@ -25,15 +26,11 @@ function ensureBookable(patient, doctorId, date, startTime, ignoreId) {
   const slot = day.slots.find((item) => item.time === startTime)
   if (day.off || !slot) throw fail(400, 'That time is outside the doctor’s working hours.')
   if (!slot.available) throw fail(409, 'That slot was just booked by someone else. Please pick another time.')
-  if (hasPatientClash(patient.id, date, startTime, ignoreId)) {
+  const endTime = addMinutes(startTime, db.availability[doctorId].slotMinutes)
+  if (hasPatientClash(patient.id, date, startTime, endTime, ignoreId)) {
     throw fail(409, 'You already have another appointment at that time.')
   }
-  return addMinutes(startTime, db.availability[doctorId].slotMinutes)
-}
-
-function hoursUntil(appointment) {
-  const start = new Date(`${appointment.date}T${appointment.startTime}:00`)
-  return (start - Date.now()) / 3600000
+  return endTime
 }
 
 function ensureChangeable(appointment) {

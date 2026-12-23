@@ -50,6 +50,7 @@
   "This endpoint does not exist.": "هذا الرابط غير موجود.",
   "Too many requests. Please slow down and try again shortly.": "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
   "Too many attempts. Please wait a few minutes and try again.": "محاولات كثيرة جدًا. انتظر بضع دقائق ثم حاول مرة أخرى.",
+  "Too many emails were requested. Check your inbox and spam folder, or try again in an hour.": "طُلبت رسائل بريد كثيرة. راجع صندوق الوارد ومجلد الرسائل غير المرغوب فيها، أو حاول مرة أخرى بعد ساعة.",
   "Use a valid date": "أدخل تاريخًا صحيحًا",
   "Name is required": "الاسم مطلوب",
   "Name must be at least # characters": "يجب ألا يقل الاسم عن حرفين",

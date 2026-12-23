@@ -3,6 +3,7 @@
   "allDoctors": "All doctors",
   "day": "Day",
   "closed": "Closed",
+  "tooFar": "Not yet",
   "full": "Full",
   "free_one": "{{count}} free",
   "free_other": "{{count}} free",

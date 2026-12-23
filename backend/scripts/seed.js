@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 import mongoose from 'mongoose'
-import { IS_PRODUCTION, SEED_PASSWORD } from '../config/env.js'
+import { SEED_PASSWORD } from '../config/env.js'
 import { connectToDatabase, disconnectFromDatabase } from '../database/mongodb.js'
 import { ACTIVE_STATUSES, Appointment } from '../models/appointment.model.js'
 import { Doctor } from '../models/doctor.model.js'
@@ -9,6 +9,7 @@ import { Setting } from '../models/setting.model.js'
 import { Specialty } from '../models/specialty.model.js'
 import { Token } from '../models/token.model.js'
 import { User } from '../models/user.model.js'
+import { databaseTarget } from '../utils/database-target.js'
 import { addDays, shiftDate, today } from '../utils/dates.js'
 import { ADMIN, APPOINTMENTS, DOCTORS, PATIENTS, SPECIALTIES } from './seed-data.js'
 
@@ -113,12 +114,27 @@ export async function seedDemoData() {
   return specialties.length
 }
 
+export async function ensureResetAllowed(options) {
+  const [users, appointments, specialties] = await Promise.all(
+    [User, Appointment, Specialty].map((model) => model.countDocuments()),
+  )
+  if (!users && !appointments && !specialties) return
+  const target = databaseTarget()
+  if (options.includes(`--reset=${target}`)) return
+  throw new Error(
+    [
+      `Stopped, nothing was changed. ${target} already holds ${users} users and ${appointments} appointments.`,
+      'Seeding deletes all of them for good and loads demo data instead.',
+      'To add an admin without deleting anything, run: npm run create-admin',
+      `To delete everything anyway, run: npm run seed -- --reset=${target}`,
+    ].join('\n'),
+  )
+}
+
 async function seed() {
-  if (IS_PRODUCTION && !process.argv.includes('--force')) {
-    throw new Error('Refusing to reset a production database. Pass --force if you really mean it.')
-  }
   if (!SEED_PASSWORD) throw new Error('SEED_PASSWORD is missing. Add it to backend/.env')
   await connectToDatabase()
+  await ensureResetAllowed(process.argv.slice(2))
   const specialtyCount = await seedDemoData()
   console.log(
     `Seeded ${specialtyCount} specialties, ${DOCTORS.length} doctors, ${PATIENTS.length} patients and ${APPOINTMENTS.length} appointments.`,

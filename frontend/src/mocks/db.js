@@ -1,4 +1,4 @@
-import { addDays, toISODate } from '@/lib/dates'
+import { addDays, parseISODate, toISODate, today } from '@/lib/dates'
 
 const STORAGE_KEY = 'careslot-mock-db-v1'
 
@@ -173,7 +173,7 @@ const PATIENTS = [
 
 function createSeed() {
   const now = new Date()
-  const day = (offset) => toISODate(addDays(now, offset))
+  const day = (offset) => toISODate(addDays(parseISODate(today()), offset))
   const stamp = (offset) => addDays(now, offset).toISOString()
 
   const users = [

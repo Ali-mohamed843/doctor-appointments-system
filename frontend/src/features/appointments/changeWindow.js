@@ -1,6 +1,7 @@
+import { clinicInstant } from '@/lib/dates'
+
 export function hoursUntil(appointment) {
-  const start = new Date(`${appointment.date}T${appointment.startTime}:00`)
-  return (start.getTime() - Date.now()) / 3600000
+  return (clinicInstant(appointment.date, appointment.startTime) - Date.now()) / 3600000
 }
 
 export function canChange(appointment, windowHours) {

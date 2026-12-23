@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import { formatDayNumber, formatWeekdayShort } from '@/lib/dates'
 
 function dayNote(day, t) {
+  if (day.tooFar) return t('booking.tooFar')
   if (day.off) return t('booking.closed')
   const free = day.slots.filter((slot) => slot.available).length
   return free ? t('booking.free', { count: free }) : t('booking.full')

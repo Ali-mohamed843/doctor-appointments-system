@@ -4,17 +4,12 @@ import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '@/features/auth/authSlice'
 import { useGetAppointmentsQuery } from '@/features/appointments/appointmentsApi'
 import { useGetDoctorStatsQuery } from '@/features/availability/availabilityApi'
-import { formatDayMonth, greeting, today } from '@/lib/dates'
+import { formatDayMonth, greeting, nowMinutes, today } from '@/lib/dates'
 import { doctorName } from '@/lib/people'
 import { Alert, Button, LoadError, PageHeader, PageLoader, Panel, StatCard } from '@/components/ui'
 import { useAppointmentActions } from '../useAppointmentActions'
 import RequestCard from '../components/RequestCard'
 import TodaySchedule from '../components/TodaySchedule'
-
-function currentMinutes() {
-  const now = new Date()
-  return now.getHours() * 60 + now.getMinutes()
-}
 
 function BookedTile({ booked, capacity }) {
   const { t } = useTranslation()
@@ -39,7 +34,7 @@ function BookedTile({ booked, capacity }) {
 export default function DoctorDashboardPage() {
   const { t } = useTranslation()
   const user = useSelector(selectCurrentUser)
-  const [nowMinutes] = useState(currentMinutes)
+  const [openedAt] = useState(nowMinutes)
   const stats = useGetDoctorStatsQuery()
   const schedule = useGetAppointmentsQuery({ date: today() })
   const requests = useGetAppointmentsQuery({ scope: 'upcoming', status: 'pending' })
@@ -102,7 +97,7 @@ export default function DoctorDashboardPage() {
         ) : (
           <TodaySchedule
             appointments={todays}
-            nowMinutes={nowMinutes}
+            nowMinutes={openedAt}
             busyId={busyId}
             onComplete={(item) => setStatus(item, 'completed')}
             className="flex-[999_1_28.75rem]"
