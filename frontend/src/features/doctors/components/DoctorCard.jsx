@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { joinDetails, joinPlace, specialtyName } from '@/i18n'
 import { formatRelativeDay } from '@/lib/dates'
 import { doctorName } from '@/lib/people'
+import { usePrefetch } from '@/routes/usePrefetch'
 import { Avatar } from '@/components/ui'
 import { formatFee } from '../format'
 import RatingBadge from './RatingBadge'
@@ -10,11 +11,15 @@ import RatingBadge from './RatingBadge'
 export default function DoctorCard({ doctor }) {
   const { t } = useTranslation()
   const bookUrl = `/doctors/${doctor.id}`
+  const prefetch = usePrefetch(bookUrl)
   const place = joinPlace([doctor.clinicName, doctor.location])
   const next = doctor.nextAvailable
 
   return (
-    <article className="flex lift animate-rise flex-wrap items-center gap-5 rounded-[28px] border border-line bg-paper p-5">
+    <article
+      {...prefetch}
+      className="flex lift animate-rise flex-wrap items-center gap-5 rounded-[28px] border border-line bg-paper p-5"
+    >
       <Avatar person={doctor} size="xl" />
       <div className="flex min-w-0 flex-[1_1_13.75rem] flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">

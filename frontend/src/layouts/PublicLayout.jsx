@@ -5,6 +5,7 @@ import { selectCurrentUser } from '@/features/auth/authSlice'
 import { ROLE_HOME } from '@/features/auth/session'
 import { cn } from '@/lib/cn'
 import { Button, LanguageSwitch, Logo } from '@/components/ui'
+import { usePrefetch } from '@/routes/usePrefetch'
 import AccountMenu from './AccountMenu'
 
 const GUEST_NAV = [
@@ -28,12 +29,17 @@ const FOOTER_LINKS = [
 
 function NavItem({ to, label }) {
   const { t } = useTranslation()
+  const prefetch = usePrefetch(to)
 
   if (to.includes('#')) {
     return <Link to={to}>{t(label)}</Link>
   }
   return (
-    <NavLink to={to} className={({ isActive }) => cn(isActive && 'border-b-2 border-ember font-bold')}>
+    <NavLink
+      to={to}
+      {...prefetch}
+      className={({ isActive }) => cn(isActive && 'border-b-2 border-ember font-bold')}
+    >
       {t(label)}
     </NavLink>
   )

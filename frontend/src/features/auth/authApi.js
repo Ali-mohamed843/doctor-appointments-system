@@ -1,4 +1,4 @@
-import { api } from '@/lib/api'
+import { api, refreshSession } from '@/lib/api'
 import { sessionEnded, sessionStarted } from './authSlice'
 
 export const authApi = api.injectEndpoints({
@@ -25,13 +25,16 @@ export const authApi = api.injectEndpoints({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
       onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled.then(
-          ({ data }) => dispatch(sessionStarted(data)),
+          ({ data }) => {
+            dispatch(api.util.resetApiState())
+            dispatch(sessionStarted(data))
+          },
           () => null,
         )
       },
     }),
     refresh: build.mutation({
-      query: () => ({ url: '/auth/refresh', method: 'POST' }),
+      queryFn: (_, queryApi, extraOptions) => refreshSession(queryApi, extraOptions),
     }),
     logout: build.mutation({
       query: () => ({ url: '/auth/logout', method: 'POST' }),

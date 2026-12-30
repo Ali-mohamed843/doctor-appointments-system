@@ -145,7 +145,9 @@ function AvailabilityEditor({ saved }) {
 
 export default function AvailabilityPage() {
   const { t } = useTranslation()
-  const { data, isLoading, error, refetch, fulfilledTimeStamp } = useGetAvailabilityQuery()
+  const { data, isLoading, error, refetch, fulfilledTimeStamp } = useGetAvailabilityQuery(undefined, {
+    refetchOnMountOrArgChange: false,
+  })
 
   if (isLoading) return <PageLoader label={t('availability.loading')} />
   if (error) return <LoadError error={error} onRetry={refetch} />

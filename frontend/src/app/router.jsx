@@ -6,6 +6,7 @@ import RequireRole from '@/routes/RequireRole'
 import GuestOnly from '@/routes/GuestOnly'
 import RouteError from '@/routes/RouteError'
 import AppShell from './AppShell'
+import { PAGES } from './pages'
 
 const page = (load) => async () => ({ Component: (await load()).default })
 
@@ -17,8 +18,8 @@ export const router = createBrowserRouter([
       {
         element: <PublicLayout />,
         children: [
-          { index: true, lazy: page(() => import('@/features/landing/LandingPage')) },
-          { path: '*', lazy: page(() => import('@/routes/NotFoundPage')) },
+          { index: true, lazy: page(PAGES.landing) },
+          { path: '*', lazy: page(PAGES.notFound) },
         ],
       },
       {
@@ -27,16 +28,16 @@ export const router = createBrowserRouter([
           {
             element: <GuestOnly />,
             children: [
-              { path: 'login', lazy: page(() => import('@/features/auth/pages/LoginPage')) },
-              { path: 'register', lazy: page(() => import('@/features/auth/pages/RegisterPage')) },
+              { path: 'login', lazy: page(PAGES.login) },
+              { path: 'register', lazy: page(PAGES.register) },
               {
                 path: 'forgot-password',
-                lazy: page(() => import('@/features/auth/pages/ForgotPasswordPage')),
+                lazy: page(PAGES.forgotPassword),
               },
             ],
           },
-          { path: 'verify-email', lazy: page(() => import('@/features/auth/pages/VerifyEmailPage')) },
-          { path: 'reset-password', lazy: page(() => import('@/features/auth/pages/ResetPasswordPage')) },
+          { path: 'verify-email', lazy: page(PAGES.verifyEmail) },
+          { path: 'reset-password', lazy: page(PAGES.resetPassword) },
         ],
       },
       {
@@ -45,13 +46,13 @@ export const router = createBrowserRouter([
           {
             element: <PublicLayout />,
             children: [
-              { path: 'doctors', lazy: page(() => import('@/features/doctors/pages/DoctorsPage')) },
-              { path: 'doctors/:doctorId', lazy: page(() => import('@/features/booking/pages/BookingPage')) },
+              { path: 'doctors', lazy: page(PAGES.doctors) },
+              { path: 'doctors/:doctorId', lazy: page(PAGES.booking) },
               {
                 path: 'appointments',
-                lazy: page(() => import('@/features/appointments/pages/PatientAppointmentsPage')),
+                lazy: page(PAGES.patientAppointments),
               },
-              { path: 'profile', lazy: page(() => import('@/features/profile/pages/PatientProfilePage')) },
+              { path: 'profile', lazy: page(PAGES.patientProfile) },
             ],
           },
         ],
@@ -65,17 +66,17 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                lazy: page(() => import('@/features/doctor-dashboard/pages/DoctorDashboardPage')),
+                lazy: page(PAGES.doctorDashboard),
               },
               {
                 path: 'appointments',
-                lazy: page(() => import('@/features/doctor-dashboard/pages/DoctorAppointmentsPage')),
+                lazy: page(PAGES.doctorAppointments),
               },
               {
                 path: 'availability',
-                lazy: page(() => import('@/features/availability/pages/AvailabilityPage')),
+                lazy: page(PAGES.availability),
               },
-              { path: 'profile', lazy: page(() => import('@/features/profile/pages/DoctorProfilePage')) },
+              { path: 'profile', lazy: page(PAGES.doctorProfile) },
             ],
           },
         ],
@@ -87,17 +88,17 @@ export const router = createBrowserRouter([
           {
             element: <DashboardLayout />,
             children: [
-              { index: true, lazy: page(() => import('@/features/admin/pages/AdminOverviewPage')) },
-              { path: 'users', lazy: page(() => import('@/features/admin/pages/AdminUsersPage')) },
+              { index: true, lazy: page(PAGES.adminOverview) },
+              { path: 'users', lazy: page(PAGES.adminUsers) },
               {
                 path: 'specialties',
-                lazy: page(() => import('@/features/admin/pages/AdminSpecialtiesPage')),
+                lazy: page(PAGES.adminSpecialties),
               },
               {
                 path: 'appointments',
-                lazy: page(() => import('@/features/admin/pages/AdminAppointmentsPage')),
+                lazy: page(PAGES.adminAppointments),
               },
-              { path: 'settings', lazy: page(() => import('@/features/admin/pages/AdminSettingsPage')) },
+              { path: 'settings', lazy: page(PAGES.adminSettings) },
             ],
           },
         ],

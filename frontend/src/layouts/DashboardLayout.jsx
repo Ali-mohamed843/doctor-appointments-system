@@ -7,9 +7,14 @@ import { useLogoutMutation } from '@/features/auth/authApi'
 import { specialtyName } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { displayName } from '@/lib/people'
+import { usePrefetch } from '@/routes/usePrefetch'
 import { Avatar, CloseIcon, LanguageSwitch, Logo, LogoutIcon, MenuIcon } from '@/components/ui'
 import { NAVIGATION } from './navigation'
 import { useNavBadges } from './useNavBadges'
+
+function SidebarLink({ to, ...props }) {
+  return <NavLink to={to} {...usePrefetch(to)} {...props} />
+}
 
 function Sidebar({ user, onNavigate }) {
   const { t } = useTranslation()
@@ -41,7 +46,7 @@ function Sidebar({ user, onNavigate }) {
         {config.items.map(({ to, label, icon: Icon, end, badge }) => {
           const count = badge ? badges[badge] : 0
           return (
-            <NavLink
+            <SidebarLink
               key={to}
               to={to}
               end={end}
@@ -62,7 +67,7 @@ function Sidebar({ user, onNavigate }) {
                   {count}
                 </span>
               )}
-            </NavLink>
+            </SidebarLink>
           )
         })}
       </nav>

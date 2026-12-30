@@ -11,7 +11,7 @@ export default function RequireRole({ roles }) {
   const status = useSelector(selectAuthStatus)
   const location = useLocation()
 
-  if (status !== 'ready') {
+  if (!user && status !== 'ready') {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <PageLoader label={t('common.status.session')} />
