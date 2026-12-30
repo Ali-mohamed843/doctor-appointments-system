@@ -194,6 +194,8 @@ All endpoints live under `/api/v1`. Responses look like `{ "success": true, "dat
 
 The app runs on Vercel as one project. `vercel.json` sends `/api/*` to the Express backend and everything else to the React build, so the site and the API share one domain.
 
+The API runs in Vercel's Cape Town region (`cpt1`), set by `regions` in `vercel.json`, because the Atlas cluster is in AWS Cape Town (`af-south-1`). Keep the two together: if the database moves, change `regions` to the closest Vercel region, otherwise every query crosses the distance between them.
+
 Security headers for the pages are set on the frontend service in `vercel.json`. Built files under `/assets` have hashed names, so browsers keep them for a year. Signed-out requests to `/settings` and `/specialties` are cached on Vercel for one minute.
 
 Set these environment variables in the Vercel project: `MONGODB_URI`, `MONGODB_DB`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `TRUST_PROXY=1`, `APP_TIMEZONE`, and the `SMTP_*` values. In MongoDB Atlas, allow network access from `0.0.0.0/0`, because Vercel's servers have no fixed IP addresses.

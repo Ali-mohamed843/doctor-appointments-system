@@ -13,6 +13,10 @@
     "format:check": "prettier --check \"src/**/*.{js,jsx,css}\""
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^6.0.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
     "@hookform/resolvers": "^7.0.24",
     "@reduxjs/toolkit": "^2.16.0",
     "i18next": "^27.2.16",
